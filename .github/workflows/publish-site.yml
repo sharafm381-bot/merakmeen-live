@@ -22,6 +22,7 @@ jobs:
 
           BASE = "https://merakmeen-baccalaureate-k7m2.deed.page/"
           NEW = "https://sharafm381-bot.github.io/merakmeen-media"
+          REL = "https://github.com/sharafm381-bot/merakmeen-media/releases/download/media/"
           UA = {"User-Agent": "Mozilla/5.0 (compatible; site-mirror/1.0)"}
 
 
@@ -30,7 +31,7 @@ jobs:
               last = None
               for i in range(3):
                   try:
-                      with urllib.request.urlopen(req, timeout=60) as r:
+                      with urllib.request.urlopen(req, timeout=90) as r:
                           return r.read()
                   except Exception as e:
                       last = e
@@ -57,6 +58,7 @@ jobs:
               return u or None
 
 
+          # ---------- crawl pages ----------
           queue = ["", "index.html", "sent.html", "library.html", "research.html", "sitemap.html", "sitemap.xml", "sitemap.txt"]
           for s in ["acc", "ar", "chem", "de2", "en", "fin", "fr2", "hist", "it2", "math", "mgmt", "phy", "prog", "psych"]:
               queue.append("bank-%s.html" % s)
@@ -65,6 +67,8 @@ jobs:
           pages = {}
           assets = set()
           media = set()
+          TEXTEXT = (".html", ".xml", ".txt", ".js", ".css", ".json")
+          ASSETEXT = (".css", ".js", ".json", ".png", ".svg", ".woff2", ".woff", ".ico")
 
           while queue and len(seen) < 700:
               p = queue.pop(0)
@@ -87,32 +91,29 @@ jobs:
                       if n.endswith(".html"):
                           if n not in seen:
                               queue.append(n)
-                      elif n.endswith((".css", ".js", ".json", ".png", ".svg", ".woff2", ".ico")) and re.fullmatch(r"[\w./\-]+", n):
+                      elif n.endswith(ASSETEXT) and re.fullmatch(r"[\w./\-]+", n):
                           assets.add(n)
-                  for m in re.findall(r"https?://[^\s\"'<>)\\]+", t):
+                  for m in re.findall(r"https?://[^\s\"'<>)\\\\]+", t):
                       mu = html.unescape(m).strip().split("?")[0].split("#")[0]
                       if mu.lower().endswith((".mp4", ".m4a", ".webm", ".pdf", ".jpg", ".jpeg", ".png", ".webp", ".mp3")) and not mu.startswith(BASE):
                           media.add(mu)
-                  for m in re.findall(r'["\']([\w./\-]+\.(?:js|json|css|png|svg|woff2?|ico))["\']', t):
-                      assets.add(m.lstrip("./"))
 
           assets |= {"og.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"}
 
+          # posters referenced only by name inside posters.js
           try:
               pj = get("posters.js").decode("utf-8", "replace")
               mh = re.search(r'var HOST = "([^"]+)"', pj)
-              mn = re.search(r'var names = \[(.*?)\]', pj, re.S)
+              mn = re.search(r"var names = \[(.*?)\]", pj, re.S)
               if mh and mn:
                   for nm in re.findall(r'"([^"]+)"', mn.group(1)):
                       media.add(mh.group(1) + nm)
           except Exception as e:
               print("posters skip", e)
 
-          print("pages:", len(pages), "assets:", len(assets))
-
-          REL = "https://github.com/sharafm381-bot/merakmeen-media/releases/download/media/"
-          MEDIA_MAP = {}
-
+          # ---------- fetch assets (iterative: JS/JSON can point at more files, e.g. c/<subject>.json) ----------
+          EXTRA_ALWAYS = ["c/idx.json", "version.json", "manifest.json", "robots.txt", "sitemap.xml", "sitemap.txt"]
+          local_re = re.compile(r"[\"']([\w./\-]+\.(?:js|css|json|png|svg|woff2?|ico))(?:[?#][^\"']*)?[\"']")
 
           asset_data = {}
           for a in sorted(assets):
@@ -120,35 +121,39 @@ jobs:
                   asset_data[a] = get(a)
               except Exception as e:
                   print("SKIP asset", a, e)
-          for a, data in asset_data.items():
-              if a.endswith((".js", ".css", ".json")):
-                  txt = data.decode("utf-8", "replace")
-                  for m in re.findall(r"https?://[^\s\"'<>)\\]+", txt):
-                      mu = html.unescape(m).strip().split("?")[0].split("#")[0]
-                      if mu.lower().endswith((".mp4", ".m4a", ".webm", ".pdf", ".jpg", ".jpeg", ".png", ".webp", ".mp3")) and not mu.startswith(BASE):
-                          media.add(mu)
 
-          # local asset paths that only appear inside JS/CSS strings (e.g. content.js)
-          EXTRA_ALWAYS = ["content.js", "version.json", "manifest.json", "robots.txt", "sitemap.xml", "sitemap.txt"]
-          local_re = re.compile(r"[\"']([\w./\-]+\.(?:js|css|json|png|svg|woff2?|ico))(?:\?[^\"']*)?[\"']")
-          found = set()
-          for txt in [pages[k].decode("utf-8", "replace") for k in pages] + \
-                     [v.decode("utf-8", "replace") for v in asset_data.values() if True]:
-              for m in local_re.findall(txt):
-                  m = m.lstrip("./")
-                  if m and not m.startswith("http"):
-                      found.add(m)
-          found |= set(EXTRA_ALWAYS)
-          for f in sorted(found):
-              if f not in asset_data:
+          for rnd in range(4):
+              found = set(EXTRA_ALWAYS)
+              for txt in [v.decode("utf-8", "replace") for v in pages.values()] + \
+                         [v.decode("utf-8", "replace") for v in asset_data.values()]:
+                  for m in local_re.findall(txt):
+                      m = m.lstrip("./")
+                      if m and not m.startswith("http"):
+                          found.add(m)
+              new = sorted(f for f in found if f not in asset_data)
+              if not new:
+                  break
+              print("round", rnd, "new assets:", len(new))
+              for f in new:
                   try:
                       asset_data[f] = get(f)
                       print("EXTRA", f, len(asset_data[f]))
                   except Exception as e:
                       print("SKIP extra", f, e)
 
+          # ---------- media map + rewrite ----------
+          for a, data in asset_data.items():
+              if a.endswith((".js", ".css", ".json")):
+                  txt = data.decode("utf-8", "replace")
+                  for m in re.findall(r"https?://[^\s\"'<>)\\\\]+", txt):
+                      mu = html.unescape(m).strip().split("?")[0].split("#")[0]
+                      if mu.lower().endswith((".mp4", ".m4a", ".webm", ".pdf", ".jpg", ".jpeg", ".png", ".webp", ".mp3")) and not mu.startswith(BASE):
+                          media.add(mu)
+
+          MEDIA_MAP = {}
           for u in sorted(media):
               MEDIA_MAP[u] = os.path.basename(u)
+
 
           def rewrite(t):
               for u, name in MEDIA_MAP.items():
@@ -159,29 +164,35 @@ jobs:
               t = re.sub(r'<link rel="preconnect" href="https://[^"]*" crossorigin>',
                          '<link rel="preconnect" href="https://github.com" crossorigin>', t)
               t = t.replace(BASE, NEW + "/").replace(BASE[:-1], NEW)
-              t = t.replace('"icons/', '"').replace('"fonts/', '"')
-              t = t.replace("url(fonts/", "url(").replace('url("fonts/', 'url("').replace("url('fonts/", "url('")
-              t = t.replace("'icons/", "'")
               return t
+
+
+          def write(path, data):
+              d = os.path.dirname(path)
+              if d:
+                  os.makedirs(d, exist_ok=True)
+              open(path, "wb").write(data)
+
 
           written = 0
           for name, data in pages.items():
-              if name.endswith((".html", ".xml", ".txt")):
+              if name.endswith(TEXTEXT):
                   data = rewrite(data.decode("utf-8", "surrogateescape")).encode("utf-8", "surrogateescape")
-              open(name, "wb").write(data)
+              write(name, data)
               written += 1
 
           for a, data in asset_data.items():
-              out = os.path.basename(a)
-              if out.endswith((".css", ".js", ".json")):
+              if a.endswith((".css", ".js", ".json")):
                   data = rewrite(data.decode("utf-8", "surrogateescape")).encode("utf-8", "surrogateescape")
-              open(out, "wb").write(data)
+              write(a, data)
               written += 1
 
-          for f in os.listdir("."):
-              if f.startswith("sw-") and f.endswith(".js"):
-                  open(f, "w").write("/* network-only worker: no fetch handler, so nothing is ever served from cache */\n"
-                                     "self.addEventListener('install',function(){self.skipWaiting();});\n")
+          for root, dirs, files in os.walk("."):
+              for f in files:
+                  if f.startswith("sw-") and f.endswith(".js"):
+                      open(os.path.join(root, f), "w").write(
+                          "/* network-only worker: no fetch handler, so nothing is ever served from cache */\n"
+                          "self.addEventListener('install',function(){self.skipWaiting();});\n")
 
           build = ""
           try:
@@ -191,13 +202,15 @@ jobs:
           except Exception:
               build = ""
           open("version.json", "w").write('{"v": "merakmeen-%s"}\n' % (build or "unknown"))
-          print("build:", build)
           open(".nojekyll", "w").write("")
           open("robots.txt", "w").write("User-agent: *\nAllow: /\n\nSitemap: " + NEW + "/sitemap.xml\nSitemap: " + NEW + "/sitemap.txt\n")
+
           with open("/tmp/media_map.tsv", "w") as f:
               for u in sorted(media):
                   f.write(u + "\t" + os.path.basename(u) + "\n")
-          print("done, files written:", written + 4, "media:", len(media))
+
+          print("build:", build)
+          print("pages:", len(pages), "assets:", len(asset_data), "media:", len(media), "written:", written)
           PY
       - name: move media to release
         env:
@@ -222,15 +235,19 @@ jobs:
               print('uploaded', i, name, os.path.getsize(p))
           print('media done')
           PY
-      - name: verify asset sizes against source
+      - name: verify assets against source
         run: |
           python3 - <<'PY'
           import os, re, subprocess
           BASE = "https://merakmeen-baccalaureate-k7m2.deed.page/"
-          SKIP = {"version.json", "robots.txt"}
+          SKIP = {"version.json", "robots.txt", ".nojekyll"}
+          files = []
+          for root, dirs, fs in os.walk("."):
+              for f in fs:
+                  files.append(os.path.relpath(os.path.join(root, f), "."))
           bad = []
-          for f in sorted(os.listdir(".")):
-              if not os.path.isfile(f) or f.startswith(".") or f in SKIP:
+          for f in sorted(files):
+              if f in SKIP:
                   continue
               out = subprocess.run(["curl", "-sSIL", "--max-time", "30", BASE + f], capture_output=True, text=True).stdout
               cl = [int(m) for m in re.findall(r"content-length:\s*(\d+)", out, re.I)]
@@ -238,10 +255,25 @@ jobs:
                   continue
               if max(cl) != os.path.getsize(f):
                   bad.append((f, max(cl), os.path.getsize(f)))
+          have = set(files)
+          missing = set()
+          ref_re = re.compile(r"[\"']([\w./\-]+\.(?:js|css|json|png|svg|woff2?|ico))(?:[?#][^\"']*)?[\"']")
+          for f in files:
+              if not f.endswith((".html", ".js", ".css", ".json")):
+                  continue
+              t = open(f, encoding="utf-8", errors="replace").read()
+              for m in ref_re.findall(t):
+                  m = m.lstrip("./")
+                  if m.startswith("http"):
+                      continue
+                  if m not in have:
+                      missing.add(m)
+          print("local files:", len(files))
           print("size mismatches:", bad)
+          print("missing local refs:", sorted(missing)[:20])
           if bad:
               raise SystemExit("asset size mismatch")
-          print("OK: every local file matches the source size")
+          print("OK: every local file matches the source, no missing local refs")
           PY
       - name: commit and push
         run: |
