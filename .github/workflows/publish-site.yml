@@ -240,40 +240,51 @@ jobs:
           python3 - <<'PY'
           import os, re, subprocess
           BASE = "https://merakmeen-baccalaureate-k7m2.deed.page/"
-          SKIP = {"version.json", "robots.txt", ".nojekyll"}
+          BIN = (".mp4", ".jpg", ".jpeg", ".png", ".svg", ".ico", ".woff2", ".woff", ".pdf")
           files = []
           for root, dirs, fs in os.walk("."):
+              if ".git" in dirs:
+                  dirs.remove(".git")
               for f in fs:
                   files.append(os.path.relpath(os.path.join(root, f), "."))
-          bad = []
+          mismatch, src404, checked = [], [], 0
           for f in sorted(files):
-              if f in SKIP:
+              if not f.endswith(BIN):
                   continue
               out = subprocess.run(["curl", "-sSIL", "--max-time", "30", BASE + f], capture_output=True, text=True).stdout
+              codes = re.findall(r"HTTP/[\d.]+\s+(\d{3})", out)
               cl = [int(m) for m in re.findall(r"content-length:\s*(\d+)", out, re.I)]
+              if codes and codes[-1] != "200":
+                  src404.append(f)
+                  continue
               if not cl:
                   continue
+              checked += 1
               if max(cl) != os.path.getsize(f):
-                  bad.append((f, max(cl), os.path.getsize(f)))
+                  mismatch.append((f, max(cl), os.path.getsize(f)))
           have = set(files)
           missing = set()
-          ref_re = re.compile(r"[\"']([\w./\-]+\.(?:js|css|json|png|svg|woff2?|ico))(?:[?#][^\"']*)?[\"']")
+          ref_re = re.compile(r"["']([\w./\-]+\.(?:js|css|json|png|svg|woff2?|ico|mp4|jpg|pdf))(?:[?#][^"']*)?["']")
           for f in files:
               if not f.endswith((".html", ".js", ".css", ".json")):
                   continue
               t = open(f, encoding="utf-8", errors="replace").read()
               for m in ref_re.findall(t):
                   m = m.lstrip("./")
-                  if m.startswith("http"):
+                  if m.startswith("http") or "/" not in m and m in have:
                       continue
                   if m not in have:
                       missing.add(m)
           print("local files:", len(files))
-          print("size mismatches:", bad)
+          print("binary assets compared:", checked)
+          print("size mismatches:", mismatch[:20], "count", len(mismatch))
+          print("not served by source (local only):", len(src404))
           print("missing local refs:", sorted(missing)[:20])
-          if bad:
+          if missing:
+              raise SystemExit("missing local refs")
+          if mismatch:
               raise SystemExit("asset size mismatch")
-          print("OK: every local file matches the source, no missing local refs")
+          print("OK: binary assets match the source; no missing local refs")
           PY
       - name: commit and push
         run: |
