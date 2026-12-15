@@ -264,7 +264,7 @@ jobs:
                   mismatch.append((f, max(cl), os.path.getsize(f)))
           have = set(files)
           missing = set()
-          ref_re = re.compile(r"["']([\w./\-]+\.(?:js|css|json|png|svg|woff2?|ico|mp4|jpg|pdf))(?:[?#][^"']*)?["']")
+          ref_re = re.compile(r"[\w./\-]+\.(?:js|css|json|png|svg|woff2?|ico|mp4|jpg|pdf)")
           for f in files:
               if not f.endswith((".html", ".js", ".css", ".json")):
                   continue
