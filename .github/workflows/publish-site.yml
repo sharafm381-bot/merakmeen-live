@@ -125,7 +125,15 @@ jobs:
                   open(f, "w").write("/* network-only worker: no fetch handler, so nothing is ever served from cache */\n"
                                      "self.addEventListener('install',function(){self.skipWaiting();});\n")
 
-          open("version.json", "w").write('{"v": "merakmeen-20261215T2010"}\n')
+          build = ""
+          try:
+              m = re.search(r'data-build="([^"]+)"', pages.get("index.html", b"").decode("utf-8", "replace"))
+              if m:
+                  build = m.group(1)
+          except Exception:
+              build = ""
+          open("version.json", "w").write('{"v": "merakmeen-%s"}\n' % (build or "unknown"))
+          print("build:", build)
           open(".nojekyll", "w").write("")
           open("robots.txt", "w").write("User-agent: *\nAllow: /\n\nSitemap: " + NEW + "/sitemap.xml\nSitemap: " + NEW + "/sitemap.txt\n")
           print("done, files written:", written + 4)
@@ -135,5 +143,5 @@ jobs:
           git config user.name "merakmeen-bot"
           git config user.email "actions@users.noreply.github.com"
           git add -A
-          git commit -m "publish site build 20261215T2010" || echo "no changes"
+          git commit -m "publish site mirror" || echo "no changes"
           git push origin HEAD:gh-pages
