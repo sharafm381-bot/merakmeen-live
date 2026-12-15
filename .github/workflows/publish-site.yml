@@ -122,9 +122,8 @@ jobs:
 
           for f in os.listdir("."):
               if f.startswith("sw-") and f.endswith(".js"):
-                  open(f, "w").write("/* no-cache passthrough: never caches, removes itself */\n"
-                                     "self.addEventListener('install',function(){self.skipWaiting();});\n"
-                                     "self.addEventListener('activate',function(e){e.waitUntil(self.registration.unregister());});\n")
+                  open(f, "w").write("/* network-only worker: no fetch handler, so nothing is ever served from cache */\n"
+                                     "self.addEventListener('install',function(){self.skipWaiting();});\n")
 
           open("version.json", "w").write('{"v": "merakmeen-20261215T2010"}\n')
           open(".nojekyll", "w").write("")
