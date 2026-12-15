@@ -168,19 +168,19 @@ jobs:
           gh release view media >/dev/null 2>&1 || gh release create media --title "site media" --notes "lesson clips + ministry PDFs served by the merakmeen site"
           gh release view media --json assets -q '.assets[].name' > /tmp/have.txt || true
           python3 - <<'PY'
-            import os, subprocess
-            have = set(x.strip() for x in open('/tmp/have.txt')) if os.path.exists('/tmp/have.txt') else set()
-            todo = [l.rstrip('\n').split('\t') for l in open('/tmp/media_map.tsv') if l.strip()]
-            print('media files:', len(todo), 'already on release:', len(have))
-            for i, (url, name) in enumerate(todo, 1):
-                if name in have:
-                    continue
-                p = '/tmp/media/' + name
-                if not os.path.exists(p):
-                    subprocess.run(['curl', '-fsSL', '--retry', '3', '--max-time', '900', '-o', p, url], check=True)
-                subprocess.run(['gh', 'release', 'upload', 'media', p], check=True)
-                print('uploaded', i, name, os.path.getsize(p))
-            print('media done')
+          import os, subprocess
+          have = set(x.strip() for x in open('/tmp/have.txt')) if os.path.exists('/tmp/have.txt') else set()
+          todo = [l.rstrip('\n').split('\t') for l in open('/tmp/media_map.tsv') if l.strip()]
+          print('media files:', len(todo), 'already on release:', len(have))
+          for i, (url, name) in enumerate(todo, 1):
+              if name in have:
+                  continue
+              p = '/tmp/media/' + name
+              if not os.path.exists(p):
+                  subprocess.run(['curl', '-fsSL', '--retry', '3', '--max-time', '900', '-o', p, url], check=True)
+              subprocess.run(['gh', 'release', 'upload', 'media', p], check=True)
+              print('uploaded', i, name, os.path.getsize(p))
+          print('media done')
           PY
       - name: commit and push
         run: |
