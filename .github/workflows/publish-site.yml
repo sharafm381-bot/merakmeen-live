@@ -1,0 +1,140 @@
+name: publish-site
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - '.github/workflows/publish-site.yml'
+permissions:
+  contents: write
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout gh-pages
+        uses: actions/checkout@v4
+        with:
+          ref: gh-pages
+      - name: mirror site and rewrite links
+        run: |
+          python3 - <<'PY'
+          import os, re, html, time, urllib.request, urllib.parse
+
+          BASE = "https://merakmeen-baccalaureate-k7m2.deed.page/"
+          NEW = "https://sharafm381-bot.github.io/merakmeen-media"
+          UA = {"User-Agent": "Mozilla/5.0 (compatible; site-mirror/1.0)"}
+
+
+          def get(path):
+              req = urllib.request.Request(BASE + path, headers=UA)
+              last = None
+              for i in range(3):
+                  try:
+                      with urllib.request.urlopen(req, timeout=60) as r:
+                          return r.read()
+                  except Exception as e:
+                      last = e
+                      time.sleep(2)
+              raise last
+
+
+          def norm(u):
+              u = html.unescape(u).strip()
+              if not u or u.startswith(("data:", "mailto:", "tel:", "javascript:", "#")):
+                  return None
+              if u.startswith("//"):
+                  u = "https:" + u
+              if u.startswith(BASE):
+                  u = u[len(BASE):]
+              elif u.startswith("http"):
+                  return None
+              u = u.split("?")[0].split("#")[0]
+              u = urllib.parse.unquote(u)
+              if u.startswith("./"):
+                  u = u[2:]
+              if u.startswith("/"):
+                  u = u[1:]
+              return u or None
+
+
+          queue = ["", "index.html", "sent.html", "library.html", "research.html", "sitemap.html", "sitemap.xml", "sitemap.txt"]
+          for s in ["acc", "ar", "chem", "de2", "en", "fin", "fr2", "hist", "it2", "math", "mgmt", "phy", "prog", "psych"]:
+              queue.append("bank-%s.html" % s)
+
+          seen = set()
+          pages = {}
+          assets = set()
+
+          while queue and len(seen) < 700:
+              p = queue.pop(0)
+              key = p or "index.html"
+              if key in seen:
+                  continue
+              seen.add(key)
+              try:
+                  data = get(p)
+              except Exception as e:
+                  print("SKIP", key, e)
+                  continue
+              pages[key] = data
+              if key.endswith(".html"):
+                  t = data.decode("utf-8", "replace")
+                  for m in re.findall(r'(?:href|src|poster)="([^"]+)"', t):
+                      n = norm(m)
+                      if not n:
+                          continue
+                      if n.endswith(".html"):
+                          if n not in seen:
+                              queue.append(n)
+                      elif n.endswith((".css", ".js", ".json", ".png", ".svg", ".woff2", ".ico")) and re.fullmatch(r"[\w./\-]+", n):
+                          assets.add(n)
+                  for m in re.findall(r'["\']([\w./\-]+\.(?:js|json|css|png|svg|woff2?|ico))["\']', t):
+                      assets.add(m.lstrip("./"))
+
+          assets |= {"og.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"}
+
+          print("pages:", len(pages), "assets:", len(assets))
+
+          def rewrite(t):
+              t = t.replace(BASE, NEW + "/").replace(BASE[:-1], NEW)
+              t = t.replace('"icons/', '"').replace('"fonts/', '"')
+              t = t.replace("url(fonts/", "url(").replace('url("fonts/', 'url("').replace("url('fonts/", "url('")
+              t = t.replace("'icons/", "'")
+              return t
+
+          written = 0
+          for name, data in pages.items():
+              if name.endswith((".html", ".xml", ".txt")):
+                  data = rewrite(data.decode("utf-8", "surrogateescape")).encode("utf-8", "surrogateescape")
+              open(name, "wb").write(data)
+              written += 1
+
+          for a in sorted(assets):
+              try:
+                  data = get(a)
+              except Exception as e:
+                  print("SKIP asset", a, e)
+                  continue
+              out = os.path.basename(a)
+              if out.endswith((".css", ".js", ".json")):
+                  data = rewrite(data.decode("utf-8", "surrogateescape")).encode("utf-8", "surrogateescape")
+              open(out, "wb").write(data)
+              written += 1
+
+          for f in os.listdir("."):
+              if f.startswith("sw-") and f.endswith(".js"):
+                  open(f, "w").write("/* no-cache passthrough: never caches, removes itself */\n"
+                                     "self.addEventListener('install',function(){self.skipWaiting();});\n"
+                                     "self.addEventListener('activate',function(e){e.waitUntil(self.registration.unregister());});\n")
+
+          open("version.json", "w").write('{"v": "merakmeen-20261215T2010"}\n')
+          open(".nojekyll", "w").write("")
+          open("robots.txt", "w").write("User-agent: *\nAllow: /\n\nSitemap: " + NEW + "/sitemap.xml\nSitemap: " + NEW + "/sitemap.txt\n")
+          print("done, files written:", written + 4)
+          PY
+      - name: commit and push
+        run: |
+          git config user.name "merakmeen-bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add -A
+          git commit -m "publish site build 20261215T2010" || echo "no changes"
+          git push origin HEAD:gh-pages
