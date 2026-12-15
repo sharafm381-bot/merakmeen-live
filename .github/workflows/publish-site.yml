@@ -114,6 +114,20 @@ jobs:
           MEDIA_MAP = {}
 
 
+          asset_data = {}
+          for a in sorted(assets):
+              try:
+                  asset_data[a] = get(a)
+              except Exception as e:
+                  print("SKIP asset", a, e)
+          for a, data in asset_data.items():
+              if a.endswith((".js", ".css", ".json")):
+                  txt = data.decode("utf-8", "replace")
+                  for m in re.findall(r"https?://[^\s\"'<>)\\]+", txt):
+                      mu = html.unescape(m).strip().split("?")[0].split("#")[0]
+                      if mu.lower().endswith((".mp4", ".m4a", ".webm", ".pdf", ".jpg", ".jpeg", ".png", ".webp", ".mp3")) and not mu.startswith(BASE):
+                          media.add(mu)
+
           for u in sorted(media):
               MEDIA_MAP[u] = os.path.basename(u)
 
@@ -138,12 +152,7 @@ jobs:
               open(name, "wb").write(data)
               written += 1
 
-          for a in sorted(assets):
-              try:
-                  data = get(a)
-              except Exception as e:
-                  print("SKIP asset", a, e)
-                  continue
+          for a, data in asset_data.items():
               out = os.path.basename(a)
               if out.endswith((".css", ".js", ".json")):
                   data = rewrite(data.decode("utf-8", "surrogateescape")).encode("utf-8", "surrogateescape")
