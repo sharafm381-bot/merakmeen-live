@@ -199,6 +199,7 @@ jobs:
               if not os.path.exists(p):
                   subprocess.run(['curl', '-fsSL', '--retry', '3', '--max-time', '900', '-o', p, url], check=True)
               subprocess.run(['gh', 'release', 'upload', 'media', p], check=True)
+              have.add(name)
               print('uploaded', i, name, os.path.getsize(p))
           print('media done')
           PY
