@@ -128,6 +128,25 @@ jobs:
                       if mu.lower().endswith((".mp4", ".m4a", ".webm", ".pdf", ".jpg", ".jpeg", ".png", ".webp", ".mp3")) and not mu.startswith(BASE):
                           media.add(mu)
 
+          # local asset paths that only appear inside JS/CSS strings (e.g. content.js)
+          EXTRA_ALWAYS = ["content.js", "version.json", "manifest.json", "robots.txt", "sitemap.xml", "sitemap.txt"]
+          local_re = re.compile(r"[\"']([\w./\-]+\.(?:js|css|json|png|svg|woff2?|ico))(?:\?[^\"']*)?[\"']")
+          found = set()
+          for txt in [pages[k].decode("utf-8", "replace") for k in pages] + \
+                     [v.decode("utf-8", "replace") for v in asset_data.values() if True]:
+              for m in local_re.findall(txt):
+                  m = m.lstrip("./")
+                  if m and not m.startswith("http"):
+                      found.add(m)
+          found |= set(EXTRA_ALWAYS)
+          for f in sorted(found):
+              if f not in asset_data:
+                  try:
+                      asset_data[f] = get(f)
+                      print("EXTRA", f, len(asset_data[f]))
+                  except Exception as e:
+                      print("SKIP extra", f, e)
+
           for u in sorted(media):
               MEDIA_MAP[u] = os.path.basename(u)
 
@@ -202,6 +221,27 @@ jobs:
               have.add(name)
               print('uploaded', i, name, os.path.getsize(p))
           print('media done')
+          PY
+      - name: verify asset sizes against source
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess
+          BASE = "https://merakmeen-baccalaureate-k7m2.deed.page/"
+          SKIP = {"version.json", "robots.txt"}
+          bad = []
+          for f in sorted(os.listdir(".")):
+              if not os.path.isfile(f) or f.startswith(".") or f in SKIP:
+                  continue
+              out = subprocess.run(["curl", "-sSIL", "--max-time", "30", BASE + f], capture_output=True, text=True).stdout
+              cl = [int(m) for m in re.findall(r"content-length:\s*(\d+)", out, re.I)]
+              if not cl:
+                  continue
+              if max(cl) != os.path.getsize(f):
+                  bad.append((f, max(cl), os.path.getsize(f)))
+          print("size mismatches:", bad)
+          if bad:
+              raise SystemExit("asset size mismatch")
+          print("OK: every local file matches the source size")
           PY
       - name: commit and push
         run: |
