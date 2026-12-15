@@ -98,6 +98,16 @@ jobs:
 
           assets |= {"og.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"}
 
+          try:
+              pj = get("posters.js").decode("utf-8", "replace")
+              mh = re.search(r'var HOST = "([^"]+)"', pj)
+              mn = re.search(r'var names = \[(.*?)\]', pj, re.S)
+              if mh and mn:
+                  for nm in re.findall(r'"([^"]+)"', mn.group(1)):
+                      media.add(mh.group(1) + nm)
+          except Exception as e:
+              print("posters skip", e)
+
           print("pages:", len(pages), "assets:", len(assets))
 
           REL = "https://github.com/sharafm381-bot/merakmeen-media/releases/download/media/"
@@ -111,6 +121,7 @@ jobs:
               for u, name in MEDIA_MAP.items():
                   if u in t:
                       t = t.replace(u, REL + name)
+              t = re.sub(r"https://merakmeen-media-\d+-k7m2\.deed\.page/media/posters/", REL, t)
               t = t.replace("https://egyptianbaccalaureate.blob.core.windows.net/egyptianbaccalaureate/EB-Assessments", REL.rstrip("/"))
               t = re.sub(r'<link rel="preconnect" href="https://[^"]*" crossorigin>',
                          '<link rel="preconnect" href="https://github.com" crossorigin>', t)
@@ -165,7 +176,7 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p /tmp/media
-          gh release view media >/dev/null 2>&1 || gh release create media --title "site media" --notes "lesson clips + ministry PDFs served by the merakmeen site"
+          gh release view media >/dev/null 2>&1 || gh release create media --title "site media" --notes "lesson clips, posters and ministry PDFs served by the merakmeen site"
           gh release view media --json assets -q '.assets[].name' > /tmp/have.txt || true
           python3 - <<'PY'
           import os, subprocess
