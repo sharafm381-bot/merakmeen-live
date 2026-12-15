@@ -18,7 +18,7 @@ jobs:
       - name: mirror site and rewrite links
         run: |
           python3 - <<'PY'
-          import os, re, html, time, urllib.request, urllib.parse
+          import os, json, re, html, time, urllib.request, urllib.parse
 
           BASE = "https://merakmeen-baccalaureate-k7m2.deed.page/"
           NEW = "https://sharafm381-bot.github.io/merakmeen-media"
@@ -110,6 +110,26 @@ jobs:
                       media.add(mh.group(1) + nm)
           except Exception as e:
               print("posters skip", e)
+
+          # per-subject summary files named only inside c/idx.json (c/<key>.json)
+          try:
+              idxd = json.loads(get("c/idx.json").decode("utf-8", "replace"))
+              subj = idxd.get("subjects")
+              keys = []
+              if isinstance(subj, dict):
+                  keys = list(subj.keys())
+              elif isinstance(subj, list):
+                  for s_ in subj:
+                      if isinstance(s_, dict):
+                          for kk in ("id", "key", "slug", "code", "file"):
+                              if kk in s_:
+                                  keys.append(str(s_[kk])); break
+              for k in keys:
+                  if k:
+                      assets.add("c/%s.json" % k)
+              print("subject files:", len(keys))
+          except Exception as e:
+              print("idx skip", e)
 
           # ---------- fetch assets (iterative: JS/JSON can point at more files, e.g. c/<subject>.json) ----------
           EXTRA_ALWAYS = ["c/idx.json", "version.json", "manifest.json", "robots.txt", "sitemap.xml", "sitemap.txt"]
