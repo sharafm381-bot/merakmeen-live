@@ -187,6 +187,18 @@ jobs:
               return t
 
 
+          def seo_fix(path, t):
+              url = BASE + ("" if path in ("", "index.html") else path)
+              t = re.sub(r'<link[^>]*rel=["\']canonical["\'][^>]*>', '<link rel="canonical" href="%s">' % url, t, flags=re.I)
+              if 'rel="canonical"' not in t:
+                  t = t.replace("</head>", '<link rel="canonical" href="%s">\n</head>' % url, 1)
+              if re.search(r'<meta[^>]*name=["\']robots["\'][^>]*>', t, re.I):
+                  t = re.sub(r'<meta[^>]*name=["\']robots["\'][^>]*>', '<meta name="robots" content="noindex, follow">', t, flags=re.I)
+              else:
+                  t = t.replace("</head>", '<meta name="robots" content="noindex, follow">\n</head>', 1)
+              return t
+
+
           def write(path, data):
               d = os.path.dirname(path)
               if d:
@@ -197,7 +209,10 @@ jobs:
           written = 0
           for name, data in pages.items():
               if name.endswith(TEXTEXT):
-                  data = rewrite(data.decode("utf-8", "surrogateescape")).encode("utf-8", "surrogateescape")
+                  txt = rewrite(data.decode("utf-8", "surrogateescape"))
+                  if name.endswith(".html"):
+                      txt = seo_fix(name, txt)
+                  data = txt.encode("utf-8", "surrogateescape")
               write(name, data)
               written += 1
 
@@ -223,7 +238,7 @@ jobs:
               build = ""
           open("version.json", "w").write('{"v": "merakmeen-%s"}\n' % (build or "unknown"))
           open(".nojekyll", "w").write("")
-          open("robots.txt", "w").write("User-agent: *\nAllow: /\n\nSitemap: " + NEW + "/sitemap.xml\nSitemap: " + NEW + "/sitemap.txt\n")
+          open("robots.txt", "w").write("User-agent: *\nDisallow: /\n")
 
           with open("/tmp/media_map.tsv", "w") as f:
               for u in sorted(media):
