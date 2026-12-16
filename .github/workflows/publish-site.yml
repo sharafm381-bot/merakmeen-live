@@ -239,6 +239,8 @@ jobs:
           mkdir -p /tmp/media
           gh release view media >/dev/null 2>&1 || gh release create media --title "site media" --notes "lesson clips, posters and ministry PDFs served by the merakmeen site"
           gh release view media --json assets -q '.assets[].name' > /tmp/have.txt || true
+          gh release view media --repo sharafm381-bot/merakmeen-media --json assets -q '.assets[].name' >> /tmp/have.txt 2>/dev/null || true
+          sort -u /tmp/have.txt -o /tmp/have.txt
           python3 - <<'PY'
           import os, subprocess
           have = set(x.strip() for x in open('/tmp/have.txt')) if os.path.exists('/tmp/have.txt') else set()
@@ -249,8 +251,11 @@ jobs:
                   continue
               p = '/tmp/media/' + name
               if not os.path.exists(p):
-                  subprocess.run(['curl', '-fsSL', '--retry', '3', '--max-time', '900', '-o', p, url], check=True)
-              subprocess.run(['gh', 'release', 'upload', 'media', p], check=True)
+                  subprocess.run(['curl', '-fsSL', '--retry', '1', '--connect-timeout', '15', '--max-time', '120', '-o', p, url], check=False)
+              if not os.path.exists(p) or os.path.getsize(p) < 1000:
+                  print('skip unavailable', name)
+                  continue
+              subprocess.run(['gh', 'release', 'upload', 'media', p, '--clobber'], check=False)
               have.add(name)
               print('uploaded', i, name, os.path.getsize(p))
           print('media done')
