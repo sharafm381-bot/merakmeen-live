@@ -297,13 +297,20 @@ jobs:
                   parts = line.rstrip('\n').split('\t')
                   if len(parts) == 2 and parts[0] and parts[1].isdigit():
                       have[parts[0]] = int(parts[1])
-          todo = [l.rstrip('\n').split('\t') for l in open('/tmp/media_map.tsv') if l.strip()]
-          print('media files:', len(todo), 'already on release:', len(have))
-          uploaded, same, changed = 0, 0, []
-          for i, (url, name) in enumerate(todo, 1):
+          rows = [l.rstrip('\n').split('\t') for l in open('/tmp/media_map.tsv') if l.strip()]
+          # the same file name can appear on several source hosts; keep one URL per name
+          cand = {}
+          for url, name in rows:
               out = subprocess.run(['curl', '-sSIL', '--max-time', '30', url], capture_output=True, text=True).stdout
               cl = [int(m) for m in re.findall(r'content-length:\s*(\d+)', out, re.I)]
-              src_size = max(cl) if cl else -1
+              size = max(cl) if cl else -1
+              if name not in cand or size > cand[name][1]:
+                  cand[name] = (url, size)
+          todo = [(u, n) for n, (u, s) in sorted(cand.items())]
+          print('media files:', len(todo), 'from urls:', len(rows), 'already on release:', len(have))
+          uploaded, same, changed = 0, 0, []
+          for i, (url, name) in enumerate(todo, 1):
+              src_size = cand[name][1]
               if name in have and src_size > 0 and have[name] == src_size:
                   same += 1
                   continue
