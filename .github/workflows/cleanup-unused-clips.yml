@@ -1,0 +1,35 @@
+name: cleanup-unused-clips
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  clean:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: delete listed files in batches
+        run: |
+          python3 - <<'PY'
+          import os, subprocess
+          paths = [l.strip() for l in open('.cleanup-list.txt') if l.strip()]
+          print('paths listed', len(paths))
+          batch = 46
+          removed = 0
+          for i in range(0, len(paths), batch):
+              chunk = [p for p in paths[i:i + batch] if os.path.exists(p)]
+              if not chunk:
+                  continue
+              subprocess.run(['git', 'rm', '-q'] + chunk, check=False)
+              subprocess.run(['git', '-c', 'user.name=cleanup-bot', '-c', 'user.email=cleanup@users.noreply.github.com', 'commit', '-q', '-m', 'Remove unused clips batch %d' % (i // batch + 1)], check=False)
+              removed += len(chunk)
+              print('batch', i // batch + 1, 'removed', len(chunk), 'running total', removed)
+          subprocess.run(['git', 'push', 'origin', 'HEAD:main'], check=False)
+          print('done, removed', removed)
+          PY
