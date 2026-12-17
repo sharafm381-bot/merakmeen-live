@@ -55,7 +55,7 @@ jobs:
 
           BASE = "https://merakmeen-baccalaureate-k7m2.deed.page/"
           NEW = "https://sharafm381-bot.github.io/merakmeen-media"
-          REL = "https://github.com/sharafm381-bot/merakmeen-media/releases/download/media/"
+          REL = "https://github.com/sharafm381-bot/merakmeen-live/releases/download/media/"
           UA = {"User-Agent": "Mozilla/5.0 (compatible; site-mirror/1.0)"}
 
 
@@ -303,10 +303,9 @@ jobs:
           mkdir -p /tmp/media
           gh release view media >/dev/null 2>&1 || gh release create media --title "site media" --notes "lesson clips, posters and ministry PDFs served by the merakmeen site"
           gh release view media --json assets -q '.assets[] | [.name, (.size|tostring)] | @tsv' > /tmp/have.tsv || true
-          gh release view media --repo sharafm381-bot/merakmeen-media --json assets -q '.assets[] | [.name, (.size|tostring)] | @tsv' >> /tmp/have.tsv 2>/dev/null || true
           python3 - <<'PY'
           import hashlib, os, re, subprocess
-          REL = "https://github.com/sharafm381-bot/merakmeen-media/releases/download/media/"
+          REL = "https://github.com/sharafm381-bot/merakmeen-live/releases/download/media/"
           have = {}
           if os.path.exists('/tmp/have.tsv'):
               for line in open('/tmp/have.tsv'):
@@ -320,21 +319,44 @@ jobs:
                   p = line.rstrip('\n').split('\t')
                   if len(p) == 2 and p[0]:
                       manifest[p[0]] = p[1]
-          todo = [l.rstrip('\n').split('\t') for l in open('/tmp/media_map.tsv') if l.strip()]
-          amb = [l.rstrip('\n').split('\t') for l in open('/tmp/media_ambiguous.txt') if l.strip()] if os.path.exists('/tmp/media_ambiguous.txt') else []
-          print('media names:', len(todo), 'ambiguous skipped:', len(amb), 'already on release:', len(have))
-          for a in amb:
-              print('AMBIGUOUS', a[0], a[1] if len(a) > 1 else '')
-          uploaded, same, failed, changed = 0, 0, [], []
-          for i, row in enumerate(todo, 1):
-              url, name = row[0], row[1]
+          def head(url):
               out = subprocess.run(['curl', '-sSIL', '--max-time', '30', url], capture_output=True, text=True).stdout
               et = re.findall(r'etag:\s*"?([0-9a-fA-F]{32})"?', out, re.I)
-              etag = et[-1].lower() if et else ''
               cl = [int(x) for x in re.findall(r'content-length:\s*(\d+)', out, re.I)]
-              size = max(cl) if cl else -1
+              codes = re.findall(r'HTTP/[\d.]+\s+(\d{3})', out)
+              return (max(cl) if cl else -1), (et[-1].lower() if et else ''), (codes[-1] if codes else '')
+          rows = [l.rstrip('\n').split('\t') for l in open('/tmp/media_map.tsv') if l.strip()]
+          by_name = {}
+          for r in rows:
+              if len(r) < 2:
+                  continue
+              by_name.setdefault(r[1], []).append((r[0], r[2] if len(r) > 2 else 'json'))
+          print('media names:', len(by_name), 'from urls:', len(rows), 'already on release:', len(have))
+          chosen, ambiguous, unavailable = {}, [], []
+          for name, cands in sorted(by_name.items()):
+              seen = {}
+              for url, tier in cands:
+                  size, etag, code = head(url)
+                  if code != '200' or size <= 0:
+                      continue
+                  key = (size, etag)
+                  if key not in seen or tier == 'html':
+                      seen.setdefault(key, (url, tier, size, etag))
+              if not seen:
+                  unavailable.append(name)
+                  continue
+              if len(seen) > 1:
+                  ambiguous.append((name, [(u, s) for u, t, s, e in seen.values()]))
+                  print('AMBIGUOUS', name, ' '.join('%s(%s)' % (u, s) for u, s in [(u, s) for u, t, s, e in seen.values()]))
+                  continue
+              url, tier, size, etag = list(seen.values())[0]
+              chosen[name] = (url, size, etag)
+          print('ambiguous skipped:', len(ambiguous), 'unavailable:', len(unavailable))
+          uploaded, same, failed, changed = 0, 0, [], []
+          for i, name in enumerate(sorted(chosen), 1):
+              url, size, etag = chosen[name]
               known = manifest.get(name, '')
-              if name in have and size > 0 and have[name] == size and (not known or not etag or known.startswith(etag)):
+              if name in have and have[name] == size and (not known or not etag or known.startswith(etag)):
                   same += 1
                   continue
               p = '/tmp/media/' + name
@@ -350,7 +372,7 @@ jobs:
                   print('ETAG MISMATCH skip', name, sha[:32], etag, url)
                   failed.append(name)
                   continue
-              if size > 0 and os.path.getsize(p) != size:
+              if os.path.getsize(p) != size:
                   print('SIZE MISMATCH skip', name, os.path.getsize(p), size, url)
                   failed.append(name)
                   continue
@@ -376,6 +398,7 @@ jobs:
           print('media done: uploaded', uploaded, 'unchanged', same, 'failed', len(failed))
           print('changed files:', changed)
           print('failed files:', failed)
+          print('ambiguous files:', [n for n, _ in ambiguous])
           PY
       - name: verify assets against source
         if: steps.gate.outputs.run == 'true'
