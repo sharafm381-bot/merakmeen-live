@@ -287,27 +287,41 @@ jobs:
         run: |
           mkdir -p /tmp/media
           gh release view media >/dev/null 2>&1 || gh release create media --title "site media" --notes "lesson clips, posters and ministry PDFs served by the merakmeen site"
-          gh release view media --json assets -q '.assets[].name' > /tmp/have.txt || true
-          gh release view media --repo sharafm381-bot/merakmeen-media --json assets -q '.assets[].name' >> /tmp/have.txt 2>/dev/null || true
-          sort -u /tmp/have.txt -o /tmp/have.txt
+          gh release view media --json assets -q '.assets[] | [.name, (.size|tostring)] | @tsv' > /tmp/have.tsv || true
+          gh release view media --repo sharafm381-bot/merakmeen-media --json assets -q '.assets[] | [.name, (.size|tostring)] | @tsv' >> /tmp/have.tsv 2>/dev/null || true
           python3 - <<'PY'
-          import os, subprocess
-          have = set(x.strip() for x in open('/tmp/have.txt')) if os.path.exists('/tmp/have.txt') else set()
+          import hashlib, os, re, subprocess
+          have = {}
+          if os.path.exists('/tmp/have.tsv'):
+              for line in open('/tmp/have.tsv'):
+                  parts = line.rstrip('\n').split('\t')
+                  if len(parts) == 2 and parts[0] and parts[1].isdigit():
+                      have[parts[0]] = int(parts[1])
           todo = [l.rstrip('\n').split('\t') for l in open('/tmp/media_map.tsv') if l.strip()]
           print('media files:', len(todo), 'already on release:', len(have))
+          uploaded, same, changed = 0, 0, []
           for i, (url, name) in enumerate(todo, 1):
-              if name in have:
+              out = subprocess.run(['curl', '-sSIL', '--max-time', '30', url], capture_output=True, text=True).stdout
+              cl = [int(m) for m in re.findall(r'content-length:\s*(\d+)', out, re.I)]
+              src_size = max(cl) if cl else -1
+              if name in have and src_size > 0 and have[name] == src_size:
+                  same += 1
                   continue
               p = '/tmp/media/' + name
-              if not os.path.exists(p):
-                  subprocess.run(['curl', '-fsSL', '--retry', '1', '--connect-timeout', '15', '--max-time', '120', '-o', p, url], check=False)
+              if os.path.exists(p):
+                  os.remove(p)
+              subprocess.run(['curl', '-fsSL', '--retry', '1', '--connect-timeout', '15', '--max-time', '120', '-o', p, url], check=False)
               if not os.path.exists(p) or os.path.getsize(p) < 1000:
                   print('skip unavailable', name)
                   continue
+              sha = hashlib.sha256(open(p, 'rb').read()).hexdigest()
               subprocess.run(['gh', 'release', 'upload', 'media', p, '--clobber'], check=False)
-              have.add(name)
-              print('uploaded', i, name, os.path.getsize(p))
-          print('media done')
+              print('uploaded', i, name, 'size', os.path.getsize(p), 'sha256', sha, 'was', have.get(name, 'missing'))
+              changed.append(name)
+              uploaded += 1
+          print('media done: uploaded', uploaded, 'unchanged', same)
+          print('changed files:', changed)
+          PY
           PY
       - name: verify assets against source
         if: steps.gate.outputs.run == 'true'
