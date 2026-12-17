@@ -60,7 +60,8 @@ jobs:
 
 
           def get(path):
-              req = urllib.request.Request(BASE + path, headers=UA)
+              sep = "&" if "?" in path else "?"
+              req = urllib.request.Request(BASE + path + sep + "t=%d" % int(time.time() * 1000), headers=UA)
               last = None
               for i in range(3):
                   try:
