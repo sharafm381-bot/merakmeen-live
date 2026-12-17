@@ -100,6 +100,12 @@ jobs:
           pages = {}
           assets = set()
           media = set()
+          MTIER = {}
+          TIER_RANK = {'html': 0, 'js': 1, 'json': 2}
+          def add_media(u, tier):
+              media.add(u)
+              if u not in MTIER or TIER_RANK[tier] < TIER_RANK.get(MTIER[u], 9):
+                  MTIER[u] = tier
           TEXTEXT = (".html", ".xml", ".txt", ".js", ".css", ".json")
           ASSETEXT = (".css", ".js", ".json", ".png", ".svg", ".woff2", ".woff", ".ico")
 
@@ -129,7 +135,7 @@ jobs:
                   for m in re.findall(r"https?://[^\s\"'<>)\\\\]+", t):
                       mu = html.unescape(m).strip().split("?")[0].split("#")[0]
                       if mu.lower().endswith((".mp4", ".m4a", ".webm", ".pdf", ".jpg", ".jpeg", ".png", ".webp", ".mp3")) and not mu.startswith(BASE):
-                          media.add(mu)
+                          add_media(mu, 'html')
 
           assets |= {"og.png", "icons/icon-192.png", "icons/icon-512.png", "icons/icon-maskable-512.png"}
 
@@ -140,7 +146,7 @@ jobs:
               mn = re.search(r"var names = \[(.*?)\]", pj, re.S)
               if mh and mn:
                   for nm in re.findall(r'"([^"]+)"', mn.group(1)):
-                      media.add(mh.group(1) + nm)
+                      add_media(mh.group(1) + nm, 'js')
           except Exception as e:
               print("posters skip", e)
 
@@ -201,7 +207,7 @@ jobs:
                   for m in re.findall(r"https?://[^\s\"'<>)\\\\]+", txt):
                       mu = html.unescape(m).strip().split("?")[0].split("#")[0]
                       if mu.lower().endswith((".mp4", ".m4a", ".webm", ".pdf", ".jpg", ".jpeg", ".png", ".webp", ".mp3")) and not mu.startswith(BASE):
-                          media.add(mu)
+                          add_media(mu, 'json')
 
           MEDIA_MAP = {}
           for u in sorted(media):
@@ -273,9 +279,18 @@ jobs:
           open(".nojekyll", "w").write("")
           open("robots.txt", "w").write("User-agent: *\nDisallow: /\n")
 
-          with open("/tmp/media_map.tsv", "w") as f:
-              for u in sorted(media):
-                  f.write(u + "\t" + os.path.basename(u) + "\n")
+          by_name = {}
+          for u in sorted(media):
+              by_name.setdefault(os.path.basename(u), []).append(u)
+          with open("/tmp/media_map.tsv", "w") as f, open("/tmp/media_ambiguous.txt", "w") as amb:
+              for name in sorted(by_name):
+                  urls = by_name[name]
+                  best = min(TIER_RANK.get(MTIER.get(u, 'json'), 9) for u in urls)
+                  cands = [u for u in urls if TIER_RANK.get(MTIER.get(u, 'json'), 9) == best]
+                  if len(cands) > 1:
+                      amb.write(name + "\t" + " ".join(cands) + "\n")
+                      continue
+                  f.write(cands[0] + "\t" + name + "\t" + MTIER.get(cands[0], 'json') + "\n")
 
           print("build:", build)
           print("pages:", len(pages), "assets:", len(asset_data), "media:", len(media), "written:", written)
@@ -291,43 +306,76 @@ jobs:
           gh release view media --repo sharafm381-bot/merakmeen-media --json assets -q '.assets[] | [.name, (.size|tostring)] | @tsv' >> /tmp/have.tsv 2>/dev/null || true
           python3 - <<'PY'
           import hashlib, os, re, subprocess
+          REL = "https://github.com/sharafm381-bot/merakmeen-media/releases/download/media/"
           have = {}
           if os.path.exists('/tmp/have.tsv'):
               for line in open('/tmp/have.tsv'):
                   parts = line.rstrip('\n').split('\t')
                   if len(parts) == 2 and parts[0] and parts[1].isdigit():
                       have[parts[0]] = int(parts[1])
-          rows = [l.rstrip('\n').split('\t') for l in open('/tmp/media_map.tsv') if l.strip()]
-          # the same file name can appear on several source hosts; keep one URL per name
-          cand = {}
-          for url, name in rows:
+          subprocess.run(['gh', 'release', 'download', 'media', '-p', '_manifest.tsv', '-O', '/tmp/manifest.tsv', '--clobber'], check=False)
+          manifest = {}
+          if os.path.exists('/tmp/manifest.tsv'):
+              for line in open('/tmp/manifest.tsv'):
+                  p = line.rstrip('\n').split('\t')
+                  if len(p) == 2 and p[0]:
+                      manifest[p[0]] = p[1]
+          todo = [l.rstrip('\n').split('\t') for l in open('/tmp/media_map.tsv') if l.strip()]
+          amb = [l.rstrip('\n').split('\t') for l in open('/tmp/media_ambiguous.txt') if l.strip()] if os.path.exists('/tmp/media_ambiguous.txt') else []
+          print('media names:', len(todo), 'ambiguous skipped:', len(amb), 'already on release:', len(have))
+          for a in amb:
+              print('AMBIGUOUS', a[0], a[1] if len(a) > 1 else '')
+          uploaded, same, failed, changed = 0, 0, [], []
+          for i, row in enumerate(todo, 1):
+              url, name = row[0], row[1]
               out = subprocess.run(['curl', '-sSIL', '--max-time', '30', url], capture_output=True, text=True).stdout
-              cl = [int(m) for m in re.findall(r'content-length:\s*(\d+)', out, re.I)]
+              et = re.findall(r'etag:\s*"?([0-9a-fA-F]{32})"?', out, re.I)
+              etag = et[-1].lower() if et else ''
+              cl = [int(x) for x in re.findall(r'content-length:\s*(\d+)', out, re.I)]
               size = max(cl) if cl else -1
-              if name not in cand or size > cand[name][1]:
-                  cand[name] = (url, size)
-          todo = [(u, n) for n, (u, s) in sorted(cand.items())]
-          print('media files:', len(todo), 'from urls:', len(rows), 'already on release:', len(have))
-          uploaded, same, changed = 0, 0, []
-          for i, (url, name) in enumerate(todo, 1):
-              src_size = cand[name][1]
-              if name in have and src_size > 0 and have[name] == src_size:
+              known = manifest.get(name, '')
+              if name in have and size > 0 and have[name] == size and (not known or not etag or known.startswith(etag)):
                   same += 1
                   continue
               p = '/tmp/media/' + name
               if os.path.exists(p):
                   os.remove(p)
-              subprocess.run(['curl', '-fsSL', '--retry', '1', '--connect-timeout', '15', '--max-time', '120', '-o', p, url], check=False)
+              subprocess.run(['curl', '-fsSL', '--retry', '1', '--connect-timeout', '15', '--max-time', '180', '-o', p, url], check=False)
               if not os.path.exists(p) or os.path.getsize(p) < 1000:
-                  print('skip unavailable', name)
+                  print('skip unavailable', name, url)
+                  failed.append(name)
                   continue
               sha = hashlib.sha256(open(p, 'rb').read()).hexdigest()
+              if etag and not sha.startswith(etag):
+                  print('ETAG MISMATCH skip', name, sha[:32], etag, url)
+                  failed.append(name)
+                  continue
+              if size > 0 and os.path.getsize(p) != size:
+                  print('SIZE MISMATCH skip', name, os.path.getsize(p), size, url)
+                  failed.append(name)
+                  continue
+              if known == sha and name in have:
+                  same += 1
+                  continue
+              if name in have:
+                  b = '/tmp/media/backup-' + name
+                  subprocess.run(['curl', '-fsSL', '--max-time', '180', '-o', b, REL + name], check=False)
+                  if os.path.exists(b) and os.path.getsize(b) > 1000:
+                      bsha = hashlib.sha256(open(b, 'rb').read()).hexdigest()
+                      subprocess.run(['gh', 'release', 'upload', 'media', b, '--clobber'], check=False)
+                      print('backup backup-' + name, 'size', os.path.getsize(b), 'sha256', bsha, 'replacing', name)
               subprocess.run(['gh', 'release', 'upload', 'media', p, '--clobber'], check=False)
-              print('uploaded', i, name, 'size', os.path.getsize(p), 'sha256', sha, 'was', have.get(name, 'missing'))
+              print('uploaded', i, name, 'size', os.path.getsize(p), 'sha256', sha, 'was', have.get(name, 'missing'), 'url', url)
+              manifest[name] = sha
               changed.append(name)
               uploaded += 1
-          print('media done: uploaded', uploaded, 'unchanged', same)
+          with open('/tmp/manifest.tsv', 'w') as f:
+              for n in sorted(manifest):
+                  f.write(n + '\t' + manifest[n] + '\n')
+          subprocess.run(['gh', 'release', 'upload', 'media', '/tmp/manifest.tsv', '--clobber'], check=False)
+          print('media done: uploaded', uploaded, 'unchanged', same, 'failed', len(failed))
           print('changed files:', changed)
+          print('failed files:', failed)
           PY
       - name: verify assets against source
         if: steps.gate.outputs.run == 'true'
