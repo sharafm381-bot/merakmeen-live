@@ -43,7 +43,11 @@ jobs:
               print("live read failed:", e)
           forced = os.environ.get("FORCE_RUN") == "true"
           same = bool(src) and src == live
-          run = "true" if (forced or not same) else "false"
+          if not src:
+              run = "false"
+              print("source build stamp unreadable; skipping publish so nothing partial is written")
+          else:
+              run = "true" if (forced or not same) else "false"
           print("source:", src, "live:", live, "forced:", forced, "-> run:", run)
           with open(os.environ["GITHUB_OUTPUT"], "a") as f:
               f.write("run=" + run + chr(10))
