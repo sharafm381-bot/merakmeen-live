@@ -201,6 +201,18 @@ jobs:
                   except Exception as e:
                       print("SKIP extra", f, e)
 
+          # ---------- build consistency guard ----------
+          builds = set()
+          for k, v in pages.items():
+              if k.endswith(".html"):
+                  mm = re.search(r'data-build="([^"]+)"', v.decode("utf-8", "replace"))
+                  if mm:
+                      builds.add(mm.group(1))
+          if len(builds) > 1:
+              print("MIXED BUILDS:", sorted(builds))
+              raise SystemExit("aborting: source republished mid-run; pages span builds " + ", ".join(sorted(builds)))
+          print("snapshot build:", sorted(builds))
+
           # ---------- media map + rewrite ----------
           for a, data in asset_data.items():
               if a.endswith((".js", ".css", ".json")):
@@ -268,6 +280,15 @@ jobs:
                       open(os.path.join(root, f), "w").write(
                           "/* network-only worker: no fetch handler, so nothing is ever served from cache */\n"
                           "self.addEventListener('install',function(){self.skipWaiting();});\n")
+
+          msw = re.search(r"sw-[0-9A-Za-z]+\.js", pages.get("index.html", b"").decode("utf-8", "replace"))
+          if msw:
+              sw_ref = msw.group(0)
+              if not os.path.exists(sw_ref):
+                  write(sw_ref, ("/* network-only worker: no fetch handler, so nothing is ever served from cache */\n"
+                                 "self.addEventListener('install',function(){self.skipWaiting();});\n").encode("utf-8"))
+                  print("created missing worker:", sw_ref)
+              print("service worker for this build:", sw_ref)
 
           build = ""
           try:
@@ -430,6 +451,10 @@ jobs:
               if max(cl) != os.path.getsize(f):
                   mismatch.append((f, max(cl), os.path.getsize(f)))
           have = set(files)
+          _idx = open("index.html", encoding="utf-8", errors="replace").read()
+          _msw = re.search(r"sw-[0-9A-Za-z]+\.js", _idx)
+          if _msw and _msw.group(0) not in have:
+              raise SystemExit("failing: index.html references %s but it is not in the published tree" % _msw.group(0))
           missing = set()
           ref_re = re.compile(r"[\w./\-]+\.(?:js|css|json|png|svg|woff2?|ico|mp4|jpg|pdf)")
           for f in files:
@@ -461,3 +486,25 @@ jobs:
           git add -A
           git commit -m "publish site mirror" || echo "no changes"
           git push origin HEAD:gh-pages
+      - name: verify published service worker
+        if: steps.gate.outputs.run == 'true'
+        run: |
+          python3 - <<'PY'
+          import re, subprocess, time
+          idx = open("index.html", encoding="utf-8", errors="replace").read()
+          m = re.search(r"sw-[0-9A-Za-z]+\.js", idx)
+          if not m:
+              print("no service worker reference in index.html")
+              raise SystemExit(0)
+          sw = m.group(0)
+          url = "https://sharafm381-bot.github.io/merakmeen-live/" + sw
+          code = ""
+          for i in range(15):
+              code = subprocess.run(["curl", "-sS", "-o", "/dev/null", "-w", "%{http_code}", "--max-time", "30", url + "?t=%d" % int(time.time())], capture_output=True, text=True).stdout.strip()
+              print("check", i, sw, "->", code)
+              if code == "200":
+                  print("OK published worker:", sw)
+                  raise SystemExit(0)
+              time.sleep(10)
+          raise SystemExit("failing: published page references %s but it is not served (last code %s)" % (sw, code))
+          PY
