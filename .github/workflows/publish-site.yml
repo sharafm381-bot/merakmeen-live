@@ -322,7 +322,6 @@ jobs:
           print('media done: uploaded', uploaded, 'unchanged', same)
           print('changed files:', changed)
           PY
-          PY
       - name: verify assets against source
         if: steps.gate.outputs.run == 'true'
         run: |
