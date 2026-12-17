@@ -312,7 +312,7 @@ jobs:
                   parts = line.rstrip('\n').split('\t')
                   if len(parts) == 2 and parts[0] and parts[1].isdigit():
                       have[parts[0]] = int(parts[1])
-          subprocess.run(['gh', 'release', 'download', 'media', '-p', '_manifest.tsv', '-O', '/tmp/manifest.tsv', '--clobber'], check=False)
+          subprocess.run(['gh', 'release', 'download', 'media', '-p', 'manifest.tsv', '-O', '/tmp/manifest.tsv', '--clobber'], check=False)
           manifest = {}
           if os.path.exists('/tmp/manifest.tsv'):
               for line in open('/tmp/manifest.tsv'):
