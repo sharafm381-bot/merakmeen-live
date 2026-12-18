@@ -159,6 +159,11 @@ jobs:
               extras.append("/c/%s.json" % sub)
           for i in range(1, 10):
               extras.append("/js/inl-start-%d.js" % i)
+          # per-lesson bank files (loaded on demand by the quiz UI, never linked from HTML)
+          for sub in ("acc", "ar", "chem", "de2", "en", "fin", "fr2", "hist", "it2",
+                      "math", "mgmt", "phy", "prog", "psych"):
+              for i in range(1, 31):
+                  extras.append("/c/bank/%s/%d.json" % (sub, i))
           for ic in ("icon-192", "icon-512", "icon-maskable-512", "logo-mark"):
               extras.append("/icons/%s.png" % ic)
           for p in extras:
