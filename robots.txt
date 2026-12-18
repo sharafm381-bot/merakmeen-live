@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://merakmeen.pages.dev/sitemap.xml
+Sitemap: https://merakmeen.pages.dev/sitemap.txt
