@@ -345,7 +345,14 @@ jobs:
           set -euo pipefail
           [ -d /tmp/site/clips ] && { echo "FAIL: clips in bundle"; exit 1; }
           cd /tmp/ghp
+          before=$(git ls-files | wc -l)
           rsync -a --checksum /tmp/site/ /tmp/ghp/
+          after=$(find . -path ./.git -prune -o -type f -print | wc -l)
+          echo "tree files before=$before after=$after"
+          if [ "$after" -lt "$before" ]; then
+            echo "FAIL: file count dropped $before -> $after; refusing to force-push"
+            exit 1
+          fi
           git add -A
           if git diff --cached --quiet; then
             echo "no content changes"
