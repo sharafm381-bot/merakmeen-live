@@ -1,0 +1,183 @@
+name: publish-bundle
+
+# Manual-only path: publish a pre-built site bundle (tar.gz committed under bundles/)
+# onto gh-pages, without crawling the source. The scheduled crawl workflow
+# (publish-site.yml) stays the default and is untouched.
+
+on:
+  workflow_dispatch:
+    inputs:
+      bundle:
+        description: "Repo-relative path to the bundle (e.g. bundles/build-20261218T0345-a.tar.gz)"
+        required: true
+      bundle_b:
+        description: "Optional second bundle, extracted after the first (leave empty for none)"
+        required: false
+        default: ""
+      dry_run:
+        description: "true = validate only, do not push"
+        required: true
+        default: "true"
+      expected_files:
+        description: "Exact number of files the bundle must contain (0 = no check)"
+        required: false
+        default: "365"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: publish-site
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - name: checkout main
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: unpack bundles
+        run: |
+          set -euo pipefail
+          rm -rf /tmp/site && mkdir -p /tmp/site
+          for b in "${{ inputs.bundle }}" "${{ inputs.bundle_b }}"; do
+            [ -z "$b" ] && continue
+            [ -f "$b" ] || { echo "bundle not found: $b"; exit 1; }
+            echo "extracting $b"
+            tar -xzf "$b" -C /tmp/site
+          done
+          # If the archive wrapped everything in one top-level directory, flatten it.
+          top=$(ls -A /tmp/site | head -20)
+          if [ "$(ls -A /tmp/site | wc -l)" -eq 1 ] && [ -d "/tmp/site/$(ls -A /tmp/site)" ]; then
+            d="/tmp/site/$(ls -A /tmp/site)"
+            echo "flattening $d"
+            shopt -s dotglob
+            mv "$d"/* /tmp/site/
+            rmdir "$d"
+          fi
+          echo "files: $(find /tmp/site -type f | wc -l)"
+          if [ "${{ inputs.expected_files }}" != "0" ]; then
+            n=$(find /tmp/site -type f | wc -l)
+            [ "$n" -eq "${{ inputs.expected_files }}" ] || { echo "FAIL: expected ${{ inputs.expected_files }} files, found $n"; exit 1; }
+          fi
+          find /tmp/site -maxdepth 1 -type f | head -20
+
+      - name: validate bundle
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, re, sys, collections
+
+          ROOT = "/tmp/site"
+          pages, builds = [], collections.Counter()
+          for dirpath, _, files in os.walk(ROOT):
+              for f in files:
+                  if f.endswith(".html"):
+                      p = os.path.join(dirpath, f)
+                      txt = open(p, encoding="utf-8", errors="replace").read()
+                      m = re.search(r'data-build="([^"]+)"', txt)
+                      pages.append((p, m.group(1) if m else None))
+                      if m:
+                          builds[m.group(1)] += 1
+
+          print("html pages:", len(pages))
+          print("builds:", dict(builds))
+          if len(builds) != 1:
+              print("FAIL: pages do not share a single build stamp")
+              sys.exit(1)
+          build = next(iter(builds))
+
+          # every referenced sw-<stamp>.js must exist in the bundle
+          missing = []
+          for p, _ in pages:
+              txt = open(p, encoding="utf-8", errors="replace").read()
+              for sw in set(re.findall(r'sw-[0-9A-Za-z]+\.js', txt)):
+                  if not os.path.exists(os.path.join(ROOT, sw)):
+                      missing.append((os.path.relpath(p, ROOT), sw))
+          if missing:
+              print("FAIL: missing sw files:", missing[:10])
+              sys.exit(1)
+          if not os.path.exists(os.path.join(ROOT, "sw-%s.js" % build)):
+              print("FAIL: sw-%s.js missing from bundle root" % build)
+              sys.exit(1)
+
+          # local asset references must exist
+          ref_re = re.compile(r'(?:href|src)="([^"#?]+)(?:[?#][^"]*)?"')
+          bad = collections.Counter()
+          for p, _ in pages:
+              txt = open(p, encoding="utf-8", errors="replace").read()
+              base = os.path.dirname(p)
+              for ref in ref_re.findall(txt):
+                  if ref.startswith(("http:", "https:", "//", "data:", "mailto:", "tel:", "javascript:")):
+                      continue
+                  tgt = os.path.normpath(os.path.join(base, ref))
+                  if not tgt.startswith(ROOT):
+                      continue
+                  if os.path.isdir(tgt):
+                      tgt = os.path.join(tgt, "index.html")
+                  if not os.path.exists(tgt):
+                      bad[os.path.relpath(tgt, ROOT)] += 1
+          if bad:
+              print("FAIL: referenced files missing from bundle:")
+              for k, v in bad.most_common(20):
+                  print("   ", k, v)
+              sys.exit(1)
+
+          # Arabic-Indic digits in visible text of a sample of pages
+          import html as htmlmod
+          sample = ["index.html", "lesson-acc-6.html", "lesson-ar-9.html"]
+          for s in sample:
+              p = os.path.join(ROOT, s)
+              if not os.path.exists(p):
+                  print("note: sample page not in bundle:", s)
+                  continue
+              txt = open(p, encoding="utf-8", errors="replace").read()
+              body = re.sub(r"<script.*?</script>|<style.*?</style>", " ", txt, flags=re.S | re.I)
+              body = re.sub(r"<[^>]+>", " ", body)
+              body = htmlmod.unescape(body)
+              n = len(re.findall(r"[\u0660-\u0669\u06F0-\u06F9]", body))
+              print("arabic-indic digits in", s, ":", n)
+          print("VALIDATION OK build=%s" % build)
+          PY
+
+      - name: checkout gh-pages worktree
+        run: |
+          set -euo pipefail
+          git fetch origin gh-pages:gh-pages --force
+          git worktree add /tmp/ghp gh-pages
+
+      - name: copy bundle over gh-pages
+        run: |
+          set -euo pipefail
+          cd /tmp/ghp
+          rsync -a --checksum /tmp/site/ /tmp/ghp/
+          git add -A
+          if git diff --cached --quiet; then
+            echo "no changes to publish"
+          else
+            git -c user.name="site-publisher" -c user.email="site-publisher@users.noreply.github.com" \
+              commit -m "publish bundle ${{ inputs.bundle }}"
+            echo "changed files: $(git diff --cached --name-only | wc -l)"
+          fi
+
+      - name: push
+        if: ${{ inputs.dry_run == 'false' }}
+        run: |
+          set -euo pipefail
+          cd /tmp/ghp
+          git push origin HEAD:gh-pages
+
+      - name: verify live
+        if: ${{ inputs.dry_run == 'false' }}
+        run: |
+          set -euo pipefail
+          sleep 20
+          base="https://sharafm381-bot.github.io/merakmeen-live"
+          for p in "" lesson-acc-6.html c/idx.json robots.txt; do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 30 "$base/$p?t=$(date +%s)")
+            echo "$p -> $code"
+            [ "$code" = "200" ] || exit 1
+          done
