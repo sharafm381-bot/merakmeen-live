@@ -1,0 +1,61 @@
+/* شاشة اختيار أول دخول + شريط وضع الضيف */
+.mk-gate{position:fixed;inset:0;z-index:9999;background:rgba(3,12,10,.88);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center;padding:20px}
+.mk-gate-card{width:100%;max-width:420px;background:var(--card,#0b2620);border:1px solid var(--line,#173d35);border-radius:22px;padding:22px 18px;box-shadow:0 18px 50px rgba(0,0,0,.5);text-align:right}
+.mk-gate-k{display:inline-block;background:rgba(46,230,182,.12);border:1px solid rgba(46,230,182,.35);color:var(--teal,#2ee6b6);font-size:12px;font-weight:700;padding:4px 11px;border-radius:999px;margin-bottom:12px}
+.mk-gate-card h2{font-size:21px;margin:0 0 8px;color:var(--fg,#eaf7f2)}
+.mk-gate-card p{font-size:13.5px;line-height:1.9;color:var(--dim,#9fbcb2);margin:0 0 16px}
+.mk-gate-b{display:block;text-align:center;background:var(--pop,#ff8a3d);color:#1a0d04;text-decoration:none;font-weight:800;font-size:16px;padding:15px;border-radius:16px}
+.mk-gate-g{display:block;width:100%;margin-top:10px;background:transparent;border:1px solid var(--line,#173d35);color:var(--fg,#eaf7f2);font-family:inherit;font-weight:700;font-size:15px;padding:14px;border-radius:16px;cursor:pointer}
+.mk-gate-n{font-size:12px;color:var(--dim,#9fbcb2);margin:14px 0 0;line-height:1.8}
+body.mk-gate-open{overflow:hidden}
+.mk-guestbar{position:fixed;top:0;left:0;right:0;z-index:9000;background:#3a1f08;border-bottom:1px solid rgba(255,138,61,.45);color:#ffd9b8;font-size:12.5px;line-height:1.5;padding:9px 14px;text-align:center}
+.mk-guestbar a{color:#ffb27a;font-weight:800;text-decoration:underline}
+body.mk-guest{padding-top:46px}
+body.mk-guest .hdr{top:46px}
+body.mk-guest .mkstrip{top:106px}
+body.mk-guest header.site-head{top:46px}
+
+/* مساحة تحت كل صفحة عشان شارة المنصة ما تغطيش آخر سطر */
+body{padding-bottom:max(88px,calc(64px + env(safe-area-inset-bottom,0px)))}
+
+/* المساعد العائم يختفي وهو المودال مفتوح — البوابة الأول (طلب محمد ١٨ ديسمبر) */
+body.mk-gate-open #mk-ai,
+body.mk-gate-open #mk-ai-btn{display:none !important}
+
+/* ---------- بوابة أول دخول: اسم + مسار (١٨ ديسمبر) ---------- */
+.mk-gate-card.mk-welcome{max-width:460px}
+.mk-w-l{font-size:13px;font-weight:800;color:var(--fg,#eaf7f2);margin:0 0 7px}
+.mk-w-in{display:block;width:100%;box-sizing:border-box;background:#08201b;border:1px solid var(--line,#173d35);
+  border-radius:14px;color:var(--fg,#eaf7f2);font-family:inherit;font-size:16px;padding:13px 14px;margin:0 0 16px;outline:none}
+.mk-w-in:focus{border-color:rgba(46,230,182,.55);box-shadow:0 0 0 3px rgba(46,230,182,.12)}
+.mk-w-in::placeholder{color:#6f8f86}
+.mk-w-tracks{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:0 0 16px}
+.mk-w-t{background:#08201b;border:1px solid var(--line,#173d35);border-radius:14px;color:var(--fg,#eaf7f2);
+  font-family:inherit;text-align:right;padding:11px 12px;cursor:pointer;line-height:1.35}
+.mk-w-t b{display:block;font-size:14px;font-weight:800}
+.mk-w-t span{display:block;font-size:11.5px;color:var(--dim,#9fbcb2);margin-top:3px}
+.mk-w-t.is-on{border-color:var(--teal,#2ee6b6);background:rgba(46,230,182,.12);box-shadow:0 0 0 2px rgba(46,230,182,.18)}
+.mk-w-t.is-on span{color:#bfe9dd}
+.mk-gate-n.is-err{color:#ffb27a;font-weight:700}
+@media (max-width:400px){.mk-w-tracks{grid-template-columns:1fr 1fr}}
+.mk-gate-card.mk-welcome{max-height:calc(100vh - 32px);overflow:auto}
+.mk-gate-card.mk-welcome .mk-gate-b{width:100%;box-sizing:border-box;border:0;font-family:inherit;cursor:pointer}
+@media (max-width:430px){
+  .mk-gate-card.mk-welcome{padding:16px 13px;border-radius:18px}
+  .mk-gate-card.mk-welcome h2{font-size:19px;margin-bottom:6px}
+  .mk-gate-card.mk-welcome p{font-size:12.5px;margin-bottom:12px}
+  .mk-w-in{padding:11px 12px;margin-bottom:11px;font-size:15px}
+  .mk-w-t{padding:9px 11px}
+  .mk-w-t b{font-size:13.5px}
+  .mk-w-tracks{gap:7px;margin-bottom:12px}
+  .mk-w-l{margin-bottom:6px;font-size:12.5px}
+  .mk-gate-card.mk-welcome .mk-gate-b{padding:13px;font-size:15.5px}
+}
+.mk-w-elec{grid-template-columns:1fr 1fr}
+.mk-w-elec .mk-w-t b{font-size:14px}
+.mk-w-hint{grid-column:1/-1;font-size:12.5px;color:var(--dim,#9fbcb2);padding:4px 2px}
+.mk-w-sub{font-weight:600;font-size:11.5px;color:var(--dim,#9fbcb2)}
+@media (max-width:430px){.mk-w-elec{grid-template-columns:1fr 1fr}}
+
+/* [hidden] لازم يغلب أي display صريح (كروت المكتبة كانت بتفضل ظاهرة) */
+[hidden]{display:none!important}
