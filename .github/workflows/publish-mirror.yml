@@ -151,7 +151,9 @@ jobs:
                     "/support", "/account", "/404", "/_poster", "/reset", "/sent",
                     "/content-idx.js", "/sw.js", "/styles.css", "/lesson-app.css", "/theme-dark.css",
                     "/log.css", "/mkscroll.css", "/plan-companion.css", "/quiz-app.css", "/og.png",
-                    "/BingSiteAuth.xml"]
+                    "/BingSiteAuth.xml",
+                    "/sw3.js", "/sw-nav-recovery.js", "/favicon.ico", "/manifest.json",
+                    "/manifest.webmanifest", "/apple-touch-icon.png", "/robots.txt", "/sitemap.txt"]
           for sub in ("acc", "ar", "chem", "de2", "en", "fin", "fr2", "hist", "idx", "it2",
                       "math", "mgmt", "phy", "prog", "psych"):
               extras.append("/c/%s.json" % sub)
