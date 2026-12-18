@@ -15,7 +15,7 @@ name: publish-mirror
 
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
     inputs:
       dry_run:
@@ -351,11 +351,11 @@ jobs:
             echo "no content changes"
           else
             git -c user.name="site-publisher" -c user.email="site-publisher@users.noreply.github.com" \
-              commit -m "mirror sync ${{ steps.src.outputs.stamp }}"
+              commit --amend -m "mirror sync ${{ steps.src.outputs.stamp }}"
             echo "changed files: $(git diff --cached --name-only | wc -l)"
             git diff --cached --name-only | grep -q '^clips/' && { echo "FAIL: clips touched"; exit 1; } || true
             if [ "${{ inputs.dry_run }}" != "true" ]; then
-              git push origin HEAD:gh-pages
+              git push --force origin HEAD:gh-pages
             else
               echo "dry run: not pushing"
             fi
