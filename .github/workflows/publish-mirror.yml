@@ -214,7 +214,7 @@ jobs:
                       r = resolve(local, ref)
                       if not r:
                           continue
-                      if r in allow and r not in done:
+                      if r not in done and CLEAN.match(r):
                           nxt.setdefault(r, url_for(r))
                       elif os.path.isdir(os.path.join(OUT, r)) or (os.path.exists(os.path.join(OUT, r)) and r.endswith("/")):
                           idx = (r.rstrip("/") + "/index.html").lstrip("/")
