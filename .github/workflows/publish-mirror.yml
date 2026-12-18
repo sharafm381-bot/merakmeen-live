@@ -334,8 +334,10 @@ jobs:
         if: steps.cmp.outputs.same == 'false'
         run: |
           set -euo pipefail
-          git fetch origin gh-pages:gh-pages --force
-          git worktree add /tmp/ghp gh-pages
+          git clone --depth=1 --branch gh-pages "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" /tmp/ghp
+          cd /tmp/ghp && git log --oneline -1
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: publish
         if: steps.cmp.outputs.same == 'false'
