@@ -100,7 +100,7 @@ jobs:
 
 
           # ---------- crawl pages ----------
-          queue = ["", "index.html", "sent.html", "library.html", "research.html", "sitemap.html", "sitemap.xml", "sitemap.txt"]
+          queue = ["", "index.html", "404.html", "_poster.html", "reset.html", "sent.html", "library.html", "research.html", "sitemap.html", "sitemap.xml", "sitemap.txt"]
           for s in ["acc", "ar", "chem", "de2", "en", "fin", "fr2", "hist", "it2", "math", "mgmt", "phy", "prog", "psych"]:
               queue.append("bank-%s.html" % s)
 
