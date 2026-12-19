@@ -15,7 +15,7 @@
 
   var st = { tab: "login", step: 1, msg: "", kind: "", busy: false,
              track: "", form: {}, id: {} };
-  /* النسخة اللي خطوتين هي الافتراضية: الخطوة ١ بياناتك، والخطوة ٢ مسارك. مفيش اختيار لغة. */
+  /* النسخة اللي خطوتين هي الافتراضية: الخطوة 1 بياناتك، والخطوة 2 مسارك. مفيش اختيار لغة. */
   var variant = "b";
 
   /* ---------- تخزين ---------- */
@@ -56,7 +56,7 @@
 
   /* ---------- أدوات ---------- */
   function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]; }); }
-  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; }); }
+  function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return "0123456789"[+d]; }); }
   function trackName(k) { for (var i = 0; i < TRACKS.length; i++) if (TRACKS[i].k === k) return TRACKS[i].n; return "—"; }
   function prog() {
     var base = { points: 0, done: {}, streak: { count: 0 } };
@@ -115,14 +115,14 @@
 
   function sval(k) { var v = (st.id && st.id[k] != null) ? st.id[k] : (st.form ? st.form[k] : ""); return esc(v || ""); }
   function signupFields() {
-    return '<label class="acc-f"><span class="acc-lbl">اسمك الثلاثي<small>لازم ٣ أسماء على الأقل — مثال: محمد أحمد شريف</small></span>' +
+    return '<label class="acc-f"><span class="acc-lbl">اسمك الثلاثي<small>لازم 3 أسماء على الأقل — مثال: محمد أحمد شريف</small></span>' +
       '<input class="acc-in" type="text" name="name" autocomplete="name" placeholder="محمد أحمد شريف" value="' + sval("name") + '"></label>' +
       '<label class="acc-f"><span class="acc-lbl">إيميلك</span>' +
       '<input class="acc-in" type="email" name="email" dir="ltr" autocomplete="email" placeholder="name@example.com" value="' + sval("email") + '"></label>' +
-      '<label class="acc-f"><span class="acc-lbl">كلمة السر<small>٦ حروف أو أرقام على الأقل</small></span>' +
+      '<label class="acc-f"><span class="acc-lbl">كلمة السر<small>6 حروف أو أرقام على الأقل</small></span>' +
       '<input class="acc-in" type="password" name="pass" autocomplete="new-password" placeholder="••••••" value="' + sval("pass") + '"></label>' +
       '<div class="acc-row">' +
-        '<label class="acc-f"><span class="acc-lbl">كود الاسترجاع<small>٦ أرقام تحفظها</small></span>' +
+        '<label class="acc-f"><span class="acc-lbl">كود الاسترجاع<small>6 أرقام تحفظها</small></span>' +
         '<input class="acc-in" type="tel" name="rec" inputmode="numeric" maxlength="6" dir="ltr" placeholder="123456" value="' + sval("rec") + '"></label>' +
         '<label class="acc-f"><span class="acc-lbl">تأكيد الكود</span>' +
         '<input class="acc-in" type="tel" name="rec2" inputmode="numeric" maxlength="6" dir="ltr" placeholder="123456" value="' + sval("rec2") + '"></label>' +
@@ -132,14 +132,14 @@
   function signupB() {
     if (st.step === 1) {
       return '<form class="acc-form" data-form="step1" novalidate>' +
-        '<div class="acc-steps"><span class="acc-step is-on"></span><span class="acc-step"></span><span class="acc-stepn">١ / ٢</span></div>' +
+        '<div class="acc-steps"><span class="acc-step is-on"></span><span class="acc-step"></span><span class="acc-stepn">1 / 2</span></div>' +
         signupFields() +
         '<button class="acc-btn" type="submit">التالي — مسارك</button>' +
         '<p class="acc-msg note">كود الاسترجاع بيساعدك ترجّع كلمة السر لو نسيتها — على نفس الجهاز بس. مفيش إيميل بيتابعت ومفيش بيانات بتطلع من المتصفح.</p>' +
         "</form>";
     }
     return '<form class="acc-form" data-form="signup" novalidate>' +
-      '<div class="acc-steps"><span class="acc-step is-on"></span><span class="acc-step is-on"></span><span class="acc-stepn">٢ / ٢</span></div>' +
+      '<div class="acc-steps"><span class="acc-step is-on"></span><span class="acc-step is-on"></span><span class="acc-stepn">2 / 2</span></div>' +
       '<p class="acc-msg note">' + esc(st.id.name || "") + ' — <button type="button" class="acc-linkbtn" data-step="1">تغيير بياناتك</button></p>' +
       '<div class="acc-f"><span class="acc-lbl">مسارك إيه؟</span>' + trackOpts() + "</div>" +
       '<button class="acc-btn" type="submit"' + (st.busy ? " disabled" : "") + '>اعمل الحساب</button>' +
@@ -192,7 +192,7 @@
     root.innerHTML = '<div class="acc-head"><span class="acc-eyebrow">الأمان</span><h1 class="acc-title">تغيير كلمة السر</h1></div>' + msgHtml() +
       '<form class="acc-form" data-form="password" novalidate>' +
       '<label class="acc-f"><span class="acc-lbl">كلمة السر الحالية</span><input class="acc-in" type="password" name="pass0" autocomplete="current-password"></label>' +
-      '<label class="acc-f"><span class="acc-lbl">الجديدة</span><input class="acc-in" type="password" name="pass" autocomplete="new-password" placeholder="٦ حروف على الأقل"></label>' +
+      '<label class="acc-f"><span class="acc-lbl">الجديدة</span><input class="acc-in" type="password" name="pass" autocomplete="new-password" placeholder="6 حروف على الأقل"></label>' +
       '<button class="acc-btn" type="submit"' + (st.busy ? " disabled" : "") + ">احفظ</button>" +
       '<button type="button" class="acc-btn-ghost" data-back="1">رجوع</button></form>';
   }
@@ -258,10 +258,10 @@
     var name = String(src.name || "").trim().replace(/\s+/g, " ");
     var email = String(src.email || "").trim().toLowerCase();
     var pass = String(src.pass || ""), rec = String(src.rec || "").trim(), rec2 = String(src.rec2 || "").trim();
-    if (wordCount(name) < 3) return msg("err", "الاسم لازم ٣ أسماء على الأقل — مثال: محمد أحمد شريف."), render();
+    if (wordCount(name) < 3) return msg("err", "الاسم لازم 3 أسماء على الأقل — مثال: محمد أحمد شريف."), render();
     if (!validEmail(email)) return msg("err", "اكتب إيميل صحيح."), render();
-    if (pass.length < 6) return msg("err", "كلمة السر لازم ٦ حروف أو أرقام على الأقل."), render();
-    if (!/^\d{6}$/.test(rec)) return msg("err", "كود الاسترجاع لازم ٦ أرقام."), render();
+    if (pass.length < 6) return msg("err", "كلمة السر لازم 6 حروف أو أرقام على الأقل."), render();
+    if (!/^\d{6}$/.test(rec)) return msg("err", "كود الاسترجاع لازم 6 أرقام."), render();
     if (rec !== rec2) return msg("err", "كود الاسترجاع والتأكيد مش زي بعض."), render();
     if (!st.track) return msg("err", "اختار مسارك."), render();
     if (accounts().some(function (a) { return String(a.email).toLowerCase() === email; })) return msg("err", "فيه حساب بالإيميل ده على الجهاز. جرّب تسجيل الدخول."), render();
@@ -290,8 +290,8 @@
     var email = String(f.email || "").trim().toLowerCase();
     var rec = String(f.rec || "").trim(), pass = String(f.pass || "");
     if (!validEmail(email)) return msg("err", "اكتب إيميل صحيح."), render();
-    if (!/^\d{6}$/.test(rec)) return msg("err", "كود الاسترجاع لازم ٦ أرقام."), render();
-    if (pass.length < 6) return msg("err", "كلمة السر الجديدة لازم ٦ حروف على الأقل."), render();
+    if (!/^\d{6}$/.test(rec)) return msg("err", "كود الاسترجاع لازم 6 أرقام."), render();
+    if (pass.length < 6) return msg("err", "كلمة السر الجديدة لازم 6 حروف على الأقل."), render();
     var all = accounts();
     var acc = all.filter(function (a) { return String(a.email).toLowerCase() === email; })[0];
     if (!acc) return msg("err", "مفيش حساب بالإيميل ده على الجهاز."), render();
@@ -311,7 +311,7 @@
   function submitPassword(f) {
     var a = me(); if (!a) return render();
     var p0 = String(f.pass0 || ""), p1 = String(f.pass || "");
-    if (p1.length < 6) return msg("err", "كلمة السر الجديدة لازم ٦ حروف على الأقل."), render();
+    if (p1.length < 6) return msg("err", "كلمة السر الجديدة لازم 6 حروف على الأقل."), render();
     st.busy = true; render();
     hash(a.salt, p0).then(function (h0) {
       if (h0 !== a.hash) { st.busy = false; msg("err", "كلمة السر الحالية غلط."); return render(); }
@@ -343,10 +343,10 @@
       var em = String(d.email || "").trim().toLowerCase();
       var pw = String(d.pass || ""), rc = String(d.rec || "").trim(), rc2 = String(d.rec2 || "").trim();
       st.id = { name: nm, email: em, pass: pw, rec: rc, rec2: rc2 };
-      if (wordCount(nm) < 3) { msg("err", "الاسم لازم ٣ أسماء على الأقل — مثال: محمد أحمد شريف."); return render(); }
+      if (wordCount(nm) < 3) { msg("err", "الاسم لازم 3 أسماء على الأقل — مثال: محمد أحمد شريف."); return render(); }
       if (!validEmail(em)) { msg("err", "اكتب إيميل صحيح."); return render(); }
-      if (pw.length < 6) { msg("err", "كلمة السر لازم ٦ حروف أو أرقام على الأقل."); return render(); }
-      if (!/^\d{6}$/.test(rc)) { msg("err", "كود الاسترجاع لازم ٦ أرقام."); return render(); }
+      if (pw.length < 6) { msg("err", "كلمة السر لازم 6 حروف أو أرقام على الأقل."); return render(); }
+      if (!/^\d{6}$/.test(rc)) { msg("err", "كود الاسترجاع لازم 6 أرقام."); return render(); }
       if (rc !== rc2) { msg("err", "كود الاسترجاع والتأكيد مش زي بعض."); return render(); }
       if (accounts().some(function (a) { return String(a.email).toLowerCase() === em; })) { msg("err", "فيه حساب بالإيميل ده على الجهاز. جرّب تسجيل الدخول."); return render(); }
       st.step = 2; st.msg = ""; return render();

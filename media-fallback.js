@@ -3,7 +3,7 @@
   var CDN = "https://cdn.jsdelivr.net/gh/sharafm381-bot/merakmeen-live@main/";
   var RAW = "https://raw.githubusercontent.com/sharafm381-bot/merakmeen-live/main/";
   /* الخيار التالت: نسخة السايت الميرور الأصلية لكل كليب اتنقل */
-  var MIRROR = {};  /* اتشال ١٨ ديسمبر: الكليبس كلها بقت على jsDelivr/merakmeen-live */
+  var MIRROR = {};  /* اتشال 18 ديسمبر: الكليبس كلها بقت على jsDelivr/merakmeen-live */
   var NOTE = "الفيديو مش متاح دلوقتي — الشرح المكتوب فوق كامل وتقدر تذاكر منه.";
   function clipName(url) {
     var m = String(url || "").split("?")[0].match(/([A-Za-z0-9_\-]+\.mp4)$/i);

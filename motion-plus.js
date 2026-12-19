@@ -1,10 +1,10 @@
 /* motion-plus.js — حركة إضافية فوق motion.js الموجود
-   ١) تنقل بستارة ملوّنة (برتقالي + أخضر غامق بإسم الموقع) بتتزحلق وتكشف الصفحة الجديدة،
+   1) تنقل بستارة ملوّنة (برتقالي + أخضر غامق بإسم الموقع) بتتزحلق وتكشف الصفحة الجديدة،
       والصفحة نفسها بتطلع بنعومة وراها
-   ٢) صفوف جداول الخطة بتطلع ورا بعض
-   ٣) أرقام الإجمالي بتعدّ لحد القيمة الحقيقية مع وميض لون
-   ٤) كونفيتي لما المؤقت يخلص
-   ٥) دايرة صغيرة بتنتشر مكان اللمس على الأزرار + إحساس ضغطة
+   2) صفوف جداول الخطة بتطلع ورا بعض
+   3) أرقام الإجمالي بتعدّ لحد القيمة الحقيقية مع وميض لون
+   4) كونفيتي لما المؤقت يخلص
+   5) دايرة صغيرة بتنتشر مكان اللمس على الأزرار + إحساس ضغطة
 
    قاعدة الأمان: المحتوى نفسه بيتحرك بـ transform بس، ومفيش opacity عليه ومفيش إخفاء.
    الفيد (opacity) مستخدم بس على عناصر زينة (الدواير والكونفيتي)، وكلها واقفة
@@ -51,7 +51,7 @@
     list.forEach(function (a) { try { a.cancel(); } catch (e) {} });
   }
 
-  /* ١) التنقل — script.js بيبعت mk:view بعد كل show() */
+  /* 1) التنقل — script.js بيبعت mk:view بعد كل show() */
   var c1 = mk("div", "mk-c1");
   var c2 = mk("div", "mk-c2", "<b>مراكمين بكالوريا</b><span></span>");
   var curt = [];
@@ -86,7 +86,7 @@
     curtain();
   });
 
-  /* ٥) دايرة مكان اللمس — عنصر زينة بيتشال بعد نص ثانية */
+  /* 5) دايرة مكان اللمس — عنصر زينة بيتشال بعد نص ثانية */
   var fx = mk("div", "mk-fx");
   document.addEventListener("pointerdown", function (e) {
     if (!canAnim) return;
@@ -105,7 +105,7 @@
     setTimeout(done, 900);
   }, { passive: true });
 
-  /* ٤) كونفيتي لما المؤقت يخلص — بنراقب عدّاد الجلسات اللي بيتحدّث وقت الانتهاء */
+  /* 4) كونفيتي لما المؤقت يخلص — بنراقب عدّاد الجلسات اللي بيتحدّث وقت الانتهاء */
   var ready = false;
   setTimeout(function () { ready = true; }, 1500); /* نتجاهل الرسم الأول وقت التحميل */
   var COLORS = ["#ff8a3d", "#2ee6b6", "#e8b84a", "#ffffff", "#7be0c4"];
@@ -150,13 +150,13 @@
       .observe(sess, { childList: true, characterData: true, subtree: true });
   }
 
-  /* ٢) و٣) الجداول والأرقام — بس لو المتصفح بيدعم IntersectionObserver */
+  /* 2) و3) الجداول والأرقام — بس لو المتصفح بيدعم IntersectionObserver */
   if (!("IntersectionObserver" in window)) return;
 
-  var AR = "٠١٢٣٤٥٦٧٨٩";
+  var AR = "0123456789";
   function toAr(n) { return String(n).replace(/\d/g, function (d) { return AR.charAt(+d); }); }
   function countUp(td) {
-    var orig = td.textContent, m = orig.match(/[٠-٩]+/);
+    var orig = td.textContent, m = orig.match(/[0-9]+/);
     if (!m) return;
     var n = 0;
     for (var i = 0; i < m[0].length; i++) n = n * 10 + AR.indexOf(m[0].charAt(i));

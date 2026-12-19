@@ -18,11 +18,11 @@ body.mk-guest header.site-head{top:46px}
 /* مساحة تحت كل صفحة عشان شارة المنصة ما تغطيش آخر سطر */
 body{padding-bottom:max(88px,calc(64px + env(safe-area-inset-bottom,0px)))}
 
-/* المساعد العائم يختفي وهو المودال مفتوح — البوابة الأول (طلب محمد ١٨ ديسمبر) */
+/* المساعد العائم يختفي وهو المودال مفتوح — البوابة الأول (طلب محمد 18 ديسمبر) */
 body.mk-gate-open #mk-ai,
 body.mk-gate-open #mk-ai-btn{display:none !important}
 
-/* ---------- بوابة أول دخول: اسم + مسار (١٨ ديسمبر) ---------- */
+/* ---------- بوابة أول دخول: اسم + مسار (18 ديسمبر) ---------- */
 .mk-gate-card.mk-welcome{max-width:460px}
 .mk-w-l{font-size:13px;font-weight:800;color:var(--fg,#eaf7f2);margin:0 0 7px}
 .mk-w-in{display:block;width:100%;box-sizing:border-box;background:#08201b;border:1px solid var(--line,#173d35);

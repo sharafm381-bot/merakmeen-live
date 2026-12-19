@@ -1,4 +1,4 @@
-/* بوابة أول دخول — طلب محمد (١٨ ديسمبر): أي زائر جديد يشوف شاشة ترحيب ويختار مساره الأول.
+/* بوابة أول دخول — طلب محمد (18 ديسمبر): أي زائر جديد يشوف شاشة ترحيب ويختار مساره الأول.
    الاسم + المسار بس (مفيش تليفون، مفيش إيميل، مفيش أي حاجة بتطلع من المتصفح).
    مفيش «دخول كضيف» خلاص: مفيش مسار = مفيش مواد. */
 (function () {
@@ -160,9 +160,9 @@
         '<label class="mk-w-l" for="mkGateEmail">إيميلك</label>' +
         '<input class="mk-w-in" id="mkGateEmail" type="email" autocomplete="email" inputmode="email" placeholder="example@mail.com" maxlength="80" dir="ltr">' +
         '<label class="mk-w-l" for="mkGatePass">كلمة السر</label>' +
-        '<input class="mk-w-in" id="mkGatePass" type="password" autocomplete="new-password" placeholder="٦ حروف أو أرقام على الأقل" maxlength="60">' +
+        '<input class="mk-w-in" id="mkGatePass" type="password" autocomplete="new-password" placeholder="6 حروف أو أرقام على الأقل" maxlength="60">' +
         '<label class="mk-w-l" for="mkGateRec">رقم الترجيع</label>' +
-        '<input class="mk-w-in" id="mkGateRec" type="tel" autocomplete="off" inputmode="numeric" placeholder="٦ أرقام تحفظها لاسترجاع كلمة السر" maxlength="6" dir="ltr">' +
+        '<input class="mk-w-in" id="mkGateRec" type="tel" autocomplete="off" inputmode="numeric" placeholder="6 أرقام تحفظها لاسترجاع كلمة السر" maxlength="6" dir="ltr">' +
         '<button type="button" class="mk-gate-b" id="mkGateGo">يلا بينا</button>' +
         '<p class="mk-gate-n" id="mkGateMsg">كل حاجة بتتحفظ على جهازك انت بس — مفيش بيانات بتطلع من المتصفح، وكلمة السر متخزنة مشفّرة.</p>' +
       "</div>";
@@ -215,8 +215,8 @@
       if (!picked) { fail("اختار مسارك عشان نعرف نعرضلك موادك."); return; }
       if (!pickedE) { fail("اختار مادتك التخصصية — واحدة بس من مواد مسارك."); return; }
       if (!validEmail(mail)) { fail("اكتب إيميل صحيح — مثال: name@mail.com"); mailEl.focus(); return; }
-      if (pass.length < 6) { fail("كلمة السر لازم ٦ حروف أو أرقام على الأقل."); passEl.focus(); return; }
-      if (!/^\d{6}$/.test(rec)) { fail("رقم الترجيع لازم ٦ أرقام (أرقام بس)."); recEl.focus(); return; }
+      if (pass.length < 6) { fail("كلمة السر لازم 6 حروف أو أرقام على الأقل."); passEl.focus(); return; }
+      if (!/^\d{6}$/.test(rec)) { fail("رقم الترجيع لازم 6 أرقام (أرقام بس)."); recEl.focus(); return; }
       var all = accounts();
       for (var i = 0; i < all.length; i++) {
         if (all[i] && String(all[i].email || "").toLowerCase() === mail) {

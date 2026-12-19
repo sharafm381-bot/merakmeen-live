@@ -273,7 +273,7 @@ body[data-view="material"] .mat-tab-all{font-weight:900}
   body[data-view="material"] .mat-wrap>.view-title::after{animation:none}
 }
 
-/* ===== إخفاء محتوى صفحة الهبوط (.nx) بره شاشة «المسارات» — كان بيفضل ظاهر فوق كل شاشة ويزق المحتوى ~١٦٩٠px ===== */
+/* ===== إخفاء محتوى صفحة الهبوط (.nx) بره شاشة «المسارات» — كان بيفضل ظاهر فوق كل شاشة ويزق المحتوى ~1690px ===== */
 body:not([data-view="welcome"]) .nx > :not(.hdr){display:none!important}
 body:not([data-view="welcome"]) .nx{background:transparent}
 body[data-view="material"] .mat-wrap{padding-top:0!important}

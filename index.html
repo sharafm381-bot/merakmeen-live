@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-build="20261219T1400">
+<html lang="ar" dir="rtl" data-build="20261219T1550">
 <head>
-<meta name="mk-build" content="20261219T1400">
+<meta name="mk-build" content="20261219T1550">
 <script>/* تحديث ذاتي: نسخة واحدة. مفيش reload لو الصفحة على نفس البيلد، والـscroll بيرجع مكانه */
 (function(){try{
 var m=document.querySelector('meta[name="mk-build"]');var b=m&&m.content;if(!b)return;
@@ -288,8 +288,8 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
 .foot-links a{font-size:12.5px;font-weight:800;color:#eaf7f3;background:#0b2620;border:1px solid #173d35;border-radius:999px;padding:5px 11px;text-decoration:none}
 .foot-links a:hover{border-color:#2ee6b6;color:#2ee6b6}
 </style>
-<link rel="stylesheet" href="app.css?v=20261219T1400" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="app.css?v=20261219T1400"></noscript>
+<link rel="stylesheet" href="app.css?v=20261219T1550" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="app.css?v=20261219T1550"></noscript>
 
 
 
@@ -299,8 +299,8 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
 .acc-ico-t{font-size:13px;font-weight:700}
 @media(max-width:430px){.acc-ico{padding:8px 10px}.acc-ico-t{display:none}}
 </style>
-<link rel="stylesheet" href="gate.css?v=20261219T1400">
-<script src="gate.js?v=20261219T1400"></script>
+<link rel="stylesheet" href="gate.css?v=20261219T1550">
+<script src="gate.js?v=20261219T1550"></script>
 
 <style id="tv2-style">
 /* ===== صفحة المسار — التصميم الجديد (نفس لغة الكروت والأنيميشن) ===== */
@@ -428,7 +428,7 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
 
 <main id="main">
 
-  <!-- ===================== ١. شاشة الترحيب ===================== -->
+  <!-- ===================== 1. شاشة الترحيب ===================== -->
 <div id="dl-skel" hidden aria-hidden="true">
   <div class="skel-line w30"></div>
   <div class="skel-line w70"></div>
@@ -473,7 +473,7 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
     "النهاردة خطوة واحدة كفاية — ابدأ بأصغر درس.",
     "المنهج متراكم، بس إحنا بناخده درس درس.",
     "درس واحد النهاردة أحسن من عشرة بكرة.",
-    "خد ٢٠ دقيقة بس واقفل، ده كفاية.",
+    "خد 20 دقيقة بس واقفل، ده كفاية.",
     "الأسئلة هي اللي بتثبّت، مش القراءة.",
     "ابدأ باللي بتكرهه الأول، هتحس بخفة بعده.",
     "مفيش حد بيخلص المنهج في يوم — حتى اللي بيجيب الدرجة النهائية.",
@@ -507,11 +507,11 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
   else run();
 })();
 </script>
-<script src="js/mk-ui-20261219T1400.js?v=20261219T1400" defer></script>
+<script src="js/mk-ui-20261219T1550.js?v=20261219T1550" defer></script>
 <script>
 /* تحميل محرّك الدروس عند الحاجة بس — الرئيسية متحمّلوش من الأول */
 (function(){
-  var SRC="js/mk-lesson-20261219T1400.js?v=20261219T1400", loaded=false, loading=false;
+  var SRC="js/mk-lesson-20261219T1550.js?v=20261219T1550", loaded=false, loading=false;
   function done(){ loaded=true; try{ document.dispatchEvent(new CustomEvent("mk:view",{detail:(document.body.dataset.view||"welcome")})); }catch(e){} }
   function load(){ if(loaded||loading) return; loading=true;
     var s=document.createElement("script"); s.src=SRC; s.defer=true; s.onload=done;
@@ -686,7 +686,7 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
   </div>
 </section></div>
 
-  <!-- ===================== ٢. شاشة المسار ===================== -->
+  <!-- ===================== 2. شاشة المسار ===================== -->
   <section class="view view-track" id="view-track" hidden>
     <div class="tv2">
       <div class="wrap">
@@ -733,7 +733,7 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
     </div>
   </section>
 
-  <!-- ===================== ٣. صفحة النصايح ===================== -->
+  <!-- ===================== 3. صفحة النصايح ===================== -->
   <section class="view view-guide" id="view-guide" hidden>
 
     <div class="hero">
@@ -1217,7 +1217,7 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
 
   </section>
 
-  <!-- ===================== ٤. الملخصات ===================== -->
+  <!-- ===================== 4. الملخصات ===================== -->
   <section class="view view-material" id="view-material" hidden>
     <div class="wrap mat-wrap">
       <p class="kicker">ملخصات الترم الأول</p>
@@ -1248,7 +1248,7 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
     </div>
   </section>
 
-  <!-- ===================== ٥. الأسئلة ===================== -->
+  <!-- ===================== 5. الأسئلة ===================== -->
   <section class="view view-lesson" id="view-lesson" hidden>
     <div class="wrap lesson-wrap">
       <div id="lesson-host"></div>
@@ -1298,7 +1298,7 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
     </div>
   </section>
 
-  <!-- ===================== ٦. الدعوات ===================== -->
+  <!-- ===================== 6. الدعوات ===================== -->
   <!-- ===================== تقدمي ===================== -->
   <section class="view view-progress" id="view-progress" hidden>
     <div class="wrap prog-wrap">
@@ -1596,11 +1596,11 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
 </script>
 <script>
 /* تسجيل الـservice worker + تحديث فوري.
-   - التسجيل بـ updateViaCache:"none" عشان المتصفح ميجيبش sw.js?v=20261219T1400 من كاش HTTP قديم.
+   - التسجيل بـ updateViaCache:"none" عشان المتصفح ميجيبش sw.js?v=20261219T1550 من كاش HTTP قديم.
    - بنسأل السيرفر عن رقم النسخة (version.json?v=20261216T1630) ولو مختلف عن اللي في الصفحة بنعمل تحديث مرة واحدة.
    - لو الـservice worker الجديد مسك الصفحة (controllerchange) بنعمل reload مرة واحدة.
    - المسارات نسبية عشان يشتغل على أي دومين. لو المتصفح مش داعم، مفيش أي مشكلة. */
-var BUILD = "20261219T1400";
+var BUILD = "20261219T1550";
 (function () {
   function checkBuild() {
     if (!window.fetch) return;
@@ -1632,7 +1632,7 @@ var BUILD = "20261219T1400";
       location.reload();
     });
     window.addEventListener("load", function () {
-      try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{var u=(r.active&&r.active.scriptURL)||(r.waiting&&r.waiting.scriptURL)||(r.installing&&r.installing.scriptURL)||"";if(u.indexOf("sw-20261219T1400.js")===-1)r.unregister();}catch(e){}});});}catch(e){}navigator.serviceWorker.register("./sw-20261219T1400.js", { scope: "./", updateViaCache: "none" })
+      try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{var u=(r.active&&r.active.scriptURL)||(r.waiting&&r.waiting.scriptURL)||(r.installing&&r.installing.scriptURL)||"";if(u.indexOf("sw-20261219T1550.js")===-1)r.unregister();}catch(e){}});});}catch(e){}navigator.serviceWorker.register("./sw-20261219T1550.js", { scope: "./", updateViaCache: "none" })
         .then(function (reg) {
           try { reg.update(); } catch (e) {}
           document.addEventListener("visibilitychange", function () {

@@ -1,5 +1,5 @@
 /* bank-live.js — بنك الأسئلة بيحمّل ملف الدرس اللي الطالب اختاره بس.
-   كل الدروس: بيبدأ بدرس واحد (حوالي ٢٠ سؤال) و«المزيد» بيضيف اللي بعده. */
+   كل الدروس: بيبدأ بدرس واحد (حوالي 20 سؤال) و«المزيد» بيضيف اللي بعده. */
 (function () {
   "use strict";
   var KEY = document.body.getAttribute("data-bank") || (document.getElementById("bk-out") && document.getElementById("bk-out").getAttribute("data-bank")) || "";
