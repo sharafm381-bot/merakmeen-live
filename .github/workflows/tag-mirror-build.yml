@@ -1,15 +1,21 @@
 name: tag-mirror-build
 
-# Puts a build-<stamp> tag on the gh-pages head after every successful
-# publish-mirror run. publish-mirror amends and force-pushes the branch, so the
-# branch keeps only one commit; the tag keeps each published build reachable
-# and out of reach of git gc, which makes a rollback a plain tag checkout.
-# Manual run: Actions -> tag-mirror-build -> Run workflow.
+# Puts a build-<stamp> tag on the gh-pages head after every publish, so each
+# published build stays reachable and out of reach of git gc: a rollback is a
+# plain tag checkout.
+#
+# gh-pages is written by the publisher's own publish-site workflow (hourly),
+# so this runs after any publish-site or publish-mirror run, plus an hourly
+# safety net and a manual Run workflow button. A push trigger cannot be used
+# here: gh-pages carries no .github directory, so a workflow on that branch
+# never exists to run.
 
 on:
   workflow_run:
-    workflows: ["publish-mirror"]
+    workflows: ["publish-site", "publish-mirror"]
     types: [completed]
+  schedule:
+    - cron: "40 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -17,7 +23,7 @@ permissions:
 
 jobs:
   tag:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: fetch gh-pages head
