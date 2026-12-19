@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-build="20261219T1550">
+<html lang="ar" dir="rtl" data-build="20261219T1610">
 <head>
-<meta name="mk-build" content="20261219T1550">
+<meta name="mk-build" content="20261219T1610">
 <script>/* تحديث ذاتي: نسخة واحدة. مفيش reload لو الصفحة على نفس البيلد، والـscroll بيرجع مكانه */
 (function(){try{
 var m=document.querySelector('meta[name="mk-build"]');var b=m&&m.content;if(!b)return;
@@ -288,8 +288,8 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
 .foot-links a{font-size:12.5px;font-weight:800;color:#eaf7f3;background:#0b2620;border:1px solid #173d35;border-radius:999px;padding:5px 11px;text-decoration:none}
 .foot-links a:hover{border-color:#2ee6b6;color:#2ee6b6}
 </style>
-<link rel="stylesheet" href="app.css?v=20261219T1550" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="app.css?v=20261219T1550"></noscript>
+<link rel="stylesheet" href="app.css?v=20261219T1610" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="app.css?v=20261219T1610"></noscript>
 
 
 
@@ -299,8 +299,8 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
 .acc-ico-t{font-size:13px;font-weight:700}
 @media(max-width:430px){.acc-ico{padding:8px 10px}.acc-ico-t{display:none}}
 </style>
-<link rel="stylesheet" href="gate.css?v=20261219T1550">
-<script src="gate.js?v=20261219T1550"></script>
+<link rel="stylesheet" href="gate.css?v=20261219T1610">
+<script src="gate.js?v=20261219T1610"></script>
 
 <style id="tv2-style">
 /* ===== صفحة المسار — التصميم الجديد (نفس لغة الكروت والأنيميشن) ===== */
@@ -507,11 +507,11 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
   else run();
 })();
 </script>
-<script src="js/mk-ui-20261219T1550.js?v=20261219T1550" defer></script>
+<script src="js/mk-ui-20261219T1610.js?v=20261219T1610" defer></script>
 <script>
 /* تحميل محرّك الدروس عند الحاجة بس — الرئيسية متحمّلوش من الأول */
 (function(){
-  var SRC="js/mk-lesson-20261219T1550.js?v=20261219T1550", loaded=false, loading=false;
+  var SRC="js/mk-lesson-20261219T1610.js?v=20261219T1610", loaded=false, loading=false;
   function done(){ loaded=true; try{ document.dispatchEvent(new CustomEvent("mk:view",{detail:(document.body.dataset.view||"welcome")})); }catch(e){} }
   function load(){ if(loaded||loading) return; loading=true;
     var s=document.createElement("script"); s.src=SRC; s.defer=true; s.onload=done;
@@ -1596,11 +1596,11 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
 </script>
 <script>
 /* تسجيل الـservice worker + تحديث فوري.
-   - التسجيل بـ updateViaCache:"none" عشان المتصفح ميجيبش sw.js?v=20261219T1550 من كاش HTTP قديم.
+   - التسجيل بـ updateViaCache:"none" عشان المتصفح ميجيبش sw.js?v=20261219T1610 من كاش HTTP قديم.
    - بنسأل السيرفر عن رقم النسخة (version.json?v=20261216T1630) ولو مختلف عن اللي في الصفحة بنعمل تحديث مرة واحدة.
    - لو الـservice worker الجديد مسك الصفحة (controllerchange) بنعمل reload مرة واحدة.
    - المسارات نسبية عشان يشتغل على أي دومين. لو المتصفح مش داعم، مفيش أي مشكلة. */
-var BUILD = "20261219T1550";
+var BUILD = "20261219T1610";
 (function () {
   function checkBuild() {
     if (!window.fetch) return;
@@ -1632,7 +1632,7 @@ var BUILD = "20261219T1550";
       location.reload();
     });
     window.addEventListener("load", function () {
-      try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{var u=(r.active&&r.active.scriptURL)||(r.waiting&&r.waiting.scriptURL)||(r.installing&&r.installing.scriptURL)||"";if(u.indexOf("sw-20261219T1550.js")===-1)r.unregister();}catch(e){}});});}catch(e){}navigator.serviceWorker.register("./sw-20261219T1550.js", { scope: "./", updateViaCache: "none" })
+      try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{var u=(r.active&&r.active.scriptURL)||(r.waiting&&r.waiting.scriptURL)||(r.installing&&r.installing.scriptURL)||"";if(u.indexOf("sw-20261219T1610.js")===-1)r.unregister();}catch(e){}});});}catch(e){}navigator.serviceWorker.register("./sw-20261219T1610.js", { scope: "./", updateViaCache: "none" })
         .then(function (reg) {
           try { reg.update(); } catch (e) {}
           document.addEventListener("visibilitychange", function () {

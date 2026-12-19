@@ -174,7 +174,7 @@
     if (c.error) { if (st) { st.hidden = false; st.textContent = c.error; } return; }
     if (st) { st.hidden = false; st.textContent = "بنسجّل طلبك..."; }
     api("/api/order", {
-      student: me ? me.number : "", name: nm,
+      student: me ? me.number : "", name: nm, phone: ph,
       subject: c.subject, topic: c.topic, amount: c.amount, items: c.items
     }).then(function (r) {
       if (r && r.ok) {
