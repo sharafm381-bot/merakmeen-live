@@ -60,7 +60,7 @@ jobs:
           python3 - <<'PY'
           import os, json, re, html, time, urllib.request, urllib.parse
 
-          BASE = "https://merakmeen-baccalaureate-k7m2.deed.page/"
+          BASE = "https://merakmeen.pages.dev/"
           NEW = "https://sharafm381-bot.github.io/merakmeen-media"
           REL = "https://github.com/sharafm381-bot/merakmeen-live/releases/download/media/"
           UA = {"User-Agent": "Mozilla/5.0 (compatible; site-mirror/1.0)"}
