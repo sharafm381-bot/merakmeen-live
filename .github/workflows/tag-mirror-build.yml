@@ -1,0 +1,50 @@
+name: tag-mirror-build
+
+# Puts a build-<stamp> tag on the gh-pages head after every successful
+# publish-mirror run. publish-mirror amends and force-pushes the branch, so the
+# branch keeps only one commit; the tag keeps each published build reachable
+# and out of reach of git gc, which makes a rollback a plain tag checkout.
+# Manual run: Actions -> tag-mirror-build -> Run workflow.
+
+on:
+  workflow_run:
+    workflows: ["publish-mirror"]
+    types: [completed]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  tag:
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - name: fetch gh-pages head
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          git init -q repo
+          cd repo
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git fetch -q --depth=1 origin gh-pages
+          git checkout -q FETCH_HEAD
+          echo "head: $(git rev-parse --short HEAD)"
+
+      - name: tag the build
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd repo
+          v=$(jq -r .v version.json | sed 's/^merakmeen-//')
+          [ -n "$v" ] && [ "$v" != "null" ] || { echo "FAIL: no build stamp in version.json"; exit 1; }
+          tag="build-$v"
+          if git ls-remote --tags origin "refs/tags/$tag" | grep -q .; then
+            echo "tag $tag already exists; nothing to do"
+            exit 0
+          fi
+          git -c user.name="site-publisher" -c user.email="site-publisher@users.noreply.github.com" tag -a "$tag" -m "mirror $v"
+          git push origin "refs/tags/$tag"
+          echo "pushed $tag at $(git rev-parse --short HEAD)"
