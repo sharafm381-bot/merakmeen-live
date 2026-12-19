@@ -30,7 +30,7 @@ jobs:
               return urllib.request.urlopen(urllib.request.Request(u, headers=UA), timeout=60).read().decode("utf-8", "replace")
           src = ""
           try:
-              m = re.search(r'data-build="([^"]+)"', get("https://merakmeen-baccalaureate-k7m2.deed.page/index.html?t=%d" % int(time.time())))
+              m = re.search(r'data-build="([^"]+)"', get("https://merakmeen.pages.dev/index.html?t=%d" % int(time.time())))
               src = m.group(1) if m else ""
           except Exception as e:
               print("source read failed:", e)
@@ -434,7 +434,7 @@ jobs:
         run: |
           python3 - <<'PY'
           import os, re, subprocess
-          BASE = "https://merakmeen-baccalaureate-k7m2.deed.page/"
+          BASE = "https://merakmeen.pages.dev/"
           BIN = (".mp4", ".jpg", ".jpeg", ".png", ".svg", ".ico", ".woff2", ".woff", ".pdf")
           files = []
           for root, dirs, fs in os.walk("."):
