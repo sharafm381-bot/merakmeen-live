@@ -130,6 +130,7 @@
   }
   function openReader(id, vi) {
     if (!BYID[id]) return;
+    try { setPicked(id); } catch (e) {}
     state.id = id; state.vi = vi || 0;
     var box = $("#reader"); if (!box) return;
     box.hidden = false; document.body.classList.add("reader-open");
@@ -174,12 +175,67 @@
     var p = $("#ordPrice");
     if (p) p.textContent = t ? ("سعر البحث: 30 جنيه — والأربع مواد 100 جنيه") : "30 جنيه للمادة · 100 جنيه للأربع مواد";
   }
+  /* ---------- الدفع: فودافون كاش (١٩ ديسمبر) ---------- */
+  var CASH_NUM = "01202074880", WA_NUM = "201202074880", pickedId = "";
+  function payTopic() { return pickedId && BYID[pickedId] ? BYID[pickedId] : null; }
+  function payMsg() {
+    var t = payTopic(), lines = ["طلب بحث — مراكمين بكالوريا"];
+    if (t) {
+      lines.push("رقم البحث: " + t.id);
+      lines.push("المادة: " + ((SUBJ[t.subj] || {}).n || ""));
+      lines.push("الموضوع: " + t.title);
+      lines.push("حوّلت المبلغ على فودافون كاش (" + CASH_NUM + ") — صورة التحويل مرفقة.");
+    } else {
+      lines.push("محتاج أختار بحث الأول.");
+    }
+    return lines.join("\n");
+  }
+  function renderPay() {
+    var res = $("#payRes"), wa = $("#payWa"), t = payTopic();
+    if (res) res.textContent = t ? t.id : "—";
+    if (wa) {
+      wa.setAttribute("href", "https://wa.me/" + WA_NUM + "?text=" + encodeURIComponent(payMsg()));
+      if (t) {
+        wa.classList.remove("is-off");
+        wa.textContent = "ابعت على واتساب — رقم البحث " + t.id + " جاهز في الرسالة";
+      } else {
+        wa.classList.add("is-off");
+        wa.textContent = "اختار البحث الأول عشان رقمه يتحط في الرسالة";
+      }
+    }
+  }
+  function setPicked(id) { if (id && BYID[id]) { pickedId = id; renderPay(); } }
+  function fallbackCopy(txt, done) {
+    var ta = document.createElement("textarea");
+    ta.value = txt; ta.setAttribute("readonly", "");
+    ta.style.position = "fixed"; ta.style.top = "-1000px"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand("copy"); done(); } catch (e) {}
+    document.body.removeChild(ta);
+  }
+  function copyText(txt, btn) {
+    var done = function () {
+      if (!btn) return;
+      var o = btn.textContent;
+      btn.textContent = "اتنسخ ✓"; btn.classList.add("is-done");
+      setTimeout(function () { btn.textContent = o; btn.classList.remove("is-done"); }, 1600);
+    };
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(done, function () { fallbackCopy(txt, done); });
+        return;
+      }
+    } catch (e) {}
+    fallbackCopy(txt, done);
+  }
+
   function fillOrder(t) {
     var s = $("#ordSubject"), sel = $("#ordTopic");
     if (s && t) { s.value = t.subj; refillTopics(); }
     if (sel && t) sel.value = t.id;
+    if (t) setPicked(t.id);
     updatePrice();
-    var box = $("#order"); if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
+    var box = $("#pay") || $("#order"); if (box) box.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   function refillTopics() {
     var ordSub = $("#ordSubject"), ordTop = $("#ordTopic"); if (!ordTop || !ordSub) return;
@@ -199,6 +255,7 @@
     var topic = t ? t.title : (($("#ordTopicOther") || {}).value || "موضوع خاص");
     var note = ($("#ordNote") || {}).value || "";
     var lines = ["طلب بحث — مراكمين بكالوريا", "الاسم: " + n, "الموبايل: " + ph, "المادة: " + sName, "الموضوع: " + topic];
+    if (t) lines.push("رقم البحث: " + t.id);
     if (note) lines.push("ملاحظات: " + note);
     return lines.join("\n");
   }
@@ -228,6 +285,19 @@
     }
     refillTopics();
     renderTopics();
+
+    /* الدفع: النسخ + زرار واتساب + متابعة البحث المختار */
+    var pnc = $("#payNumCopy");
+    if (pnc) pnc.addEventListener("click", function () { copyText(CASH_NUM, pnc); });
+    var prc = $("#payResCopy");
+    if (prc) prc.addEventListener("click", function () { var t = payTopic(); if (t) copyText(t.id, prc); });
+    var pwa = $("#payWa");
+    if (pwa) pwa.addEventListener("click", function (e) {
+      if (!payTopic()) { e.preventDefault(); var tp = $("#topics"); if (tp) tp.scrollIntoView({ behavior: "smooth", block: "start" }); }
+    });
+    var ordTop0 = $("#ordTopic");
+    if (ordTop0) ordTop0.addEventListener("change", function () { setPicked(ordTop0.value); });
+    renderPay();
 
     /* بيانات الغلاف */
     var cf = $("#coverForm");

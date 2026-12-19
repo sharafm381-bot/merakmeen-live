@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-build="20261219T1638">
+<html lang="ar" dir="rtl" data-build="20261219T1643">
 <head>
-<meta name="mk-build" content="20261219T1638">
+<meta name="mk-build" content="20261219T1643">
 <script>/* تحديث ذاتي: نسخة واحدة. مفيش reload لو الصفحة على نفس البيلد، والـscroll بيرجع مكانه */
 (function(){try{
 var m=document.querySelector('meta[name="mk-build"]');var b=m&&m.content;if(!b)return;
@@ -228,10 +228,26 @@ body.reader-open{overflow:hidden}
   .p-fields th,.p-fields td{border-color:#777!important}
   .paper p,.p-plan li,.p-refs li{orphans:3;widows:3}
 }
+
+/* ---------- قسم الدفع: فودافون كاش ---------- */
+.pay-card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:0 0 22px}
+.pay-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:10px 0;border-bottom:1px dashed var(--line)}
+.pay-row:last-of-type{border-bottom:0}
+.pay-lbl{font-size:13px;font-weight:800;color:var(--dim)}
+.pay-num,.pay-res{font-size:19px;font-weight:900;color:var(--ink);direction:ltr;unicode-bidi:isolate;letter-spacing:.6px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;word-break:break-all;min-width:0}
+.pay-res{color:var(--teal)}
+.pay-btn{margin-inline-start:auto;min-height:44px;padding:10px 16px;border-radius:12px;border:1.5px solid var(--line);background:transparent;color:var(--ink);font-family:inherit;font-weight:800;font-size:14px;cursor:pointer}
+.pay-btn.is-done{border-color:var(--teal);color:var(--teal)}
+.pay-steps{margin:14px 0;padding-inline-start:22px;line-height:2;font-size:14px;color:var(--ink)}
+.pay-steps li{margin:0 0 6px}
+.pay-wa{display:flex;align-items:center;justify-content:center;text-align:center;min-height:58px;padding:14px 16px;border-radius:16px;background:#25d366;color:#062b16;font-weight:900;font-size:17px;text-decoration:none;box-shadow:0 10px 26px -14px rgba(37,211,102,.9)}
+.pay-wa.is-off{background:var(--card2);color:var(--dim);box-shadow:none;border:1.5px dashed var(--line)}
+.pay-fine{font-size:12px;color:var(--dim);margin:10px 0 0;line-height:1.8}
+@media(max-width:430px){.pay-num,.pay-res{font-size:17px}.pay-btn{width:100%;margin-inline-start:0;min-height:48px}.pay-wa{font-size:16px}}
 </style>
-<link rel="stylesheet" href="motion.css?v=20261219T1638">
-<link rel="stylesheet" href="gate.css?v=20261219T1638">
-<script src="gate.js?v=20261219T1638"></script>
+<link rel="stylesheet" href="motion.css?v=20261219T1643">
+<link rel="stylesheet" href="gate.css?v=20261219T1643">
+<script src="gate.js?v=20261219T1643"></script>
 </head>
 <body>
 <div class="wrap">
@@ -309,6 +325,28 @@ body.reader-open{overflow:hidden}
       <ul><li>تختار 4 مواد بنفسك</li><li>عربي + إنجليزي + تاريخ + التخصصية</li><li>الخمس نسخ لكل موضوع</li><li>بدل 120 جنيه</li></ul>
     </div>
   </div>
+  <h2 id="pay">الدفع — فودافون كاش</h2>
+  <div class="pay-card">
+    <div class="pay-row">
+      <span class="pay-lbl">فودافون كاش</span>
+      <b class="pay-num" id="payNum" dir="ltr">01202074880</b>
+      <button type="button" class="pay-btn" id="payNumCopy">انسخ الرقم</button>
+    </div>
+    <div class="pay-row">
+      <span class="pay-lbl">رقم البحث المختار</span>
+      <b class="pay-res" id="payRes" dir="ltr">—</b>
+      <button type="button" class="pay-btn" id="payResCopy">انسخ</button>
+    </div>
+    <ol class="pay-steps">
+      <li>اختار البحث من القايمة تحت، ودوس «اطلب» — رقم البحث بيتكتب هنا لوحده.</li>
+      <li>حوّل المبلغ على رقم فودافون كاش اللي فوق، واكتب رقم البحث في خانة الملاحظات.</li>
+      <li>ابعت صورة التحويل على واتساب على نفس الرقم.</li>
+      <li>البحث يوصلك على إيميلك.</li>
+    </ol>
+    <a class="pay-wa is-off" id="payWa" href="https://wa.me/201202074880" target="_blank" rel="noopener">اختار البحث الأول عشان رقمه يتحط في الرسالة</a>
+    <p class="pay-fine">الرسالة بتتبعت جاهزة وفيها رقم البحث والمادة والموضوع — مش محتاج تكتب حاجة.</p>
+  </div>
+
   <h2 id="topics">اختار مادتك والموضوع</h2>
   <div class="tp-bar">
     <label class="of-lbl" for="tpSubj" style="margin:0">المادة</label>
@@ -420,12 +458,12 @@ body.reader-open{overflow:hidden}
   <div class="reader-stage" id="paperStage"></div>
 </section>
 
-<script src="research-data.js?v=20261219T1638"></script>
-<script src="research-app.js?v=20261219T1638"></script>
-<script src="research-auth.js?v=20261219T1638"></script>
-<script src="motion.js?v=20261219T1638" defer></script>
-<script src="motion-plus.js?v=20261219T1638" defer></script>
-<script src="bidi-fix.js?v=20261219T1638"></script>
+<script src="research-data.js?v=20261219T1643"></script>
+<script src="research-app.js?v=20261219T1643"></script>
+<script src="research-auth.js?v=20261219T1643"></script>
+<script src="motion.js?v=20261219T1643" defer></script>
+<script src="motion-plus.js?v=20261219T1643" defer></script>
+<script src="bidi-fix.js?v=20261219T1643"></script>
 <script id="mk-bfix">(function(){var B=(document.documentElement.getAttribute('data-build')||'').trim();if(!B)return;
 function fix(a){try{var x=new URL(a,location.href);if(x.origin!==location.origin)return;if(/\.(css|js|png|jpe?g|svg|mp4|json|webp|ico|woff2?|txt|xml)$/i.test(x.pathname))return;
 x.searchParams.set('b',B);return x.href}catch(e){return}}
@@ -434,7 +472,7 @@ var h=a.getAttribute('href');if(!h||/^(#|mailto:|tel:|javascript:|data:)/i.test(
 try{var u=new URL(location.href);if(u.origin===location.origin&&u.searchParams.get('b')!==B){u.searchParams.set('b',B);history.replaceState(null,'',u.href);}}catch(e){}
 })();</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5af3f1c97db049f0bc9021a7cfcafd4f"}'></script><!-- End Cloudflare Web Analytics -->
-  <script src="mk-ai-snippet.js?v=20261219T1638" defer></script>
+  <script src="mk-ai-snippet.js?v=20261219T1643" defer></script>
 <script>/* تفعيل الكود: الفورم الداخلي كان nested جوه فورم الطلب فالمتصفح كان بيرميه —
    بقى div بنفس الشكل، والزرار والـEnter بيبعتوا نفس حدث submit اللي research-app.js مستنيه */
 (function(){function go(){var f=document.getElementById('unlockForm');if(f)f.dispatchEvent(new Event('submit',{bubbles:false,cancelable:true}));}
