@@ -1,7 +1,7 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-build="20261219T1610">
+<html lang="ar" dir="rtl" data-build="20261219T1638">
 <head>
-<meta name="mk-build" content="20261219T1610">
+<meta name="mk-build" content="20261219T1638">
 <script>/* تحديث ذاتي: نسخة واحدة. مفيش reload لو الصفحة على نفس البيلد، والـscroll بيرجع مكانه */
 (function(){try{
 var m=document.querySelector('meta[name="mk-build"]');var b=m&&m.content;if(!b)return;
@@ -288,8 +288,8 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
 .foot-links a{font-size:12.5px;font-weight:800;color:#eaf7f3;background:#0b2620;border:1px solid #173d35;border-radius:999px;padding:5px 11px;text-decoration:none}
 .foot-links a:hover{border-color:#2ee6b6;color:#2ee6b6}
 </style>
-<link rel="stylesheet" href="app.css?v=20261219T1610" media="print" onload="this.media='all'">
-<noscript><link rel="stylesheet" href="app.css?v=20261219T1610"></noscript>
+<link rel="stylesheet" href="app.css?v=20261219T1638" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="app.css?v=20261219T1638"></noscript>
 
 
 
@@ -299,8 +299,8 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
 .acc-ico-t{font-size:13px;font-weight:700}
 @media(max-width:430px){.acc-ico{padding:8px 10px}.acc-ico-t{display:none}}
 </style>
-<link rel="stylesheet" href="gate.css?v=20261219T1610">
-<script src="gate.js?v=20261219T1610"></script>
+<link rel="stylesheet" href="gate.css?v=20261219T1638">
+<script src="gate.js?v=20261219T1638"></script>
 
 <style id="tv2-style">
 /* ===== صفحة المسار — التصميم الجديد (نفس لغة الكروت والأنيميشن) ===== */
@@ -437,99 +437,7 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
   <div class="skel-line w95"></div>
   <div class="skel-line w60"></div>
 </div>
-<script>/* تحية فورية */
-/* تحية شخصية فورية أول ما الصفحة ترسم — الاسم من localStorage، مش مستنيين أي تحميل */
-(function () {
-  function run() {
-  var el = document.getElementById("greet-line");
-  var hi = document.querySelector(".welcome-hi");
-  if (!el || !hi) return;
-  var name = "";
-  try { name = localStorage.getItem("merakmeen-name") || ""; } catch (e) {}
-  if (!name) { try { var m = document.cookie.match(/(?:^|; )merakmeen-name=([^;]*)/); name = m ? decodeURIComponent(m[1]) : ""; } catch (e) {} }
-  name = String(name || "").trim();
-  if (!name) return;
-  var done = 0, subj = "";
-  try {
-    var raw = localStorage.getItem("merakmeen-progress");
-    if (raw) {
-      var p = JSON.parse(raw);
-      var d = (p && p.done) || {};
-      var keys = Object.keys(d);
-      done = keys.length;
-      var counts = {};
-      keys.forEach(function (k) { var s = k.split(":")[0]; counts[s] = (counts[s] || 0) + 1; });
-      var best = "", bn = 0;
-      Object.keys(counts).forEach(function (k) { if (counts[k] > bn) { bn = counts[k]; best = k; } });
-      subj = best;
-    }
-  } catch (e) {}
-  var NAMES = { ar: "العربي", hist: "التاريخ", en: "الإنجليزي", fin: "الثقافة المالية", phy: "الفيزياء", math: "الرياضيات", chem: "الكيمياء", prog: "البرمجة", psych: "علم النفس", acc: "المحاسبة", mgmt: "إدارة الأعمال", it2: "الإيطالي", de2: "الألماني", fr2: "الفرنساوي" };
-  var last = 0;
-  try { last = +(localStorage.getItem("merakmeen-last-visit") || 0); } catch (e) {}
-  var away = last ? (Date.now() - last) > 20 * 3600 * 1000 : false;
-  try { localStorage.setItem("merakmeen-last-visit", String(Date.now())); } catch (e) {}
-  var generic = [
-    "النهاردة خطوة واحدة كفاية — ابدأ بأصغر درس.",
-    "المنهج متراكم، بس إحنا بناخده درس درس.",
-    "درس واحد النهاردة أحسن من عشرة بكرة.",
-    "خد 20 دقيقة بس واقفل، ده كفاية.",
-    "الأسئلة هي اللي بتثبّت، مش القراءة.",
-    "ابدأ باللي بتكرهه الأول، هتحس بخفة بعده.",
-    "مفيش حد بيخلص المنهج في يوم — حتى اللي بيجيب الدرجة النهائية.",
-    "لو تعبان، ذاكر درس واحد بس وخلاص.",
-    "اقرا الدرس مرة، وجاوب أسئلته على طول — كده بيثبت.",
-    "مش لازم تبدأ من أول المنهج، ابدأ من اللي واقف معاك."
-  ];
-  var back = [
-    "وحشتني — رجعت، تمام.",
-    "رجعت بعد غيبة، يلا نكمل من مكانا.",
-    "رجعت؟ ده أهم من إنك تبدأ قوي."
-  ];
-  var pool = away ? back.concat(generic) : generic.slice();
-  if (done > 0) {
-    pool.push("خلصت " + done + " درس لحد دلوقتي — كمّل على نفس الحال.");
-    if (NAMES[subj]) pool.push("فاضلك دروس في " + NAMES[subj] + " — ابدأ بواحد منهم.");
-    pool.push("رجّع على درس خلصته وجاوب أسئلته تاني، ده أسرع مذاكرة.");
-  }
-  var pickIdx = 0;
-  try {
-    var lastPick = +(localStorage.getItem("merakmeen-greet-last") || -1);
-    pickIdx = Math.floor(Math.random() * pool.length);
-    if (pool.length > 1 && pickIdx === lastPick) pickIdx = (pickIdx + 1) % pool.length;
-    localStorage.setItem("merakmeen-greet-last", String(pickIdx));
-  } catch (e) { pickIdx = Math.floor(Math.random() * pool.length); }
-  hi.textContent = "إزيك يا " + name;
-  el.textContent = pool[pickIdx] || generic[0];
-  el.hidden = false;
-  }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", run);
-  else run();
-})();
-</script>
-<script src="js/mk-ui-20261219T1610.js?v=20261219T1610" defer></script>
-<script>
-/* تحميل محرّك الدروس عند الحاجة بس — الرئيسية متحمّلوش من الأول */
-(function(){
-  var SRC="js/mk-lesson-20261219T1610.js?v=20261219T1610", loaded=false, loading=false;
-  function done(){ loaded=true; try{ document.dispatchEvent(new CustomEvent("mk:view",{detail:(document.body.dataset.view||"welcome")})); }catch(e){} }
-  function load(){ if(loaded||loading) return; loading=true;
-    var s=document.createElement("script"); s.src=SRC; s.defer=true; s.onload=done;
-    s.onerror=function(){ loading=false; };
-    document.head.appendChild(s); }
-  window.__mkLoadLesson=load;
-  if(/^#\/(lesson|material|quiz|progress)/.test(location.hash||"")) load();
-  else if(window.requestIdleCallback) requestIdleCallback(load,{timeout:2500}); else setTimeout(load,1800);
-  document.addEventListener("pointerdown",function(e){
-    var t=e.target;
-    if(!t||!t.closest) return;
-    if(t.closest('#mat-list,#subjects a,a[href*="lesson"],.tab[data-go="material"],.tab[data-go="quiz"],.tab[data-go="lesson"],.tab[data-go="progress"]')) load();
-  },{passive:true,capture:true});
-  document.addEventListener("mk:view",function(e){
-    if(/^(material|lesson|quiz|progress)$/.test(e.detail||"")) load();
-  });
-})();
-</script>
+<script src="js/inl-index-1.js?v=20261219T1638" defer></script>
   <section class="view view-welcome" id="view-welcome">
 <div class="nx nx-hero"><header class="hero">
   <div class="wrap">
@@ -1551,6 +1459,22 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
   </div>
 </footer>
 
+<script src="script.js?v=20261219T1638" defer></script>
+<script src="dictation.js?v=20261219T1638" defer></script>
+<script src="learn.js?v=20261219T1638" defer></script>
+<script src="encourage.js?v=20261219T1638" defer></script>
+<script src="quotes-data.js?v=20261219T1638" defer></script>
+<script src="quotes-card.js?v=20261219T1638" defer></script>
+<script src="media-fallback.js?v=20261219T1638" defer></script>
+<script src="essay-check.js?v=20261219T1638" defer></script>
+<script src="lesson.js?v=20261219T1638" defer></script>
+<script src="parts.js?v=20261219T1638" defer></script>
+<script src="daily-log.js?v=20261219T1638" defer></script>
+  <script src="mkscroll.js?v=20261219T1638" defer></script>
+<script src="js/inl-index-2.js?v=20261219T1638" defer></script>
+<script src="js/inl-index-3.js?v=20261219T1638" defer></script>
+<script src="js/inl-index-4.js?v=20261219T1638" defer></script>
+<script defer src="motivation.js?v=20261219T1638"></script>
 <script>
 /* مسح بيانات الجهاز: الاسم والمسار. بيدوس مرة يبقى «متأكد؟»، وبعدها بيمسح ويرجع لأول الصفحة. */
 (function () {
@@ -1596,11 +1520,11 @@ body[data-view="welcome"] .snum{display:none} /* مؤقت: رقم القسم ل�
 </script>
 <script>
 /* تسجيل الـservice worker + تحديث فوري.
-   - التسجيل بـ updateViaCache:"none" عشان المتصفح ميجيبش sw.js?v=20261219T1610 من كاش HTTP قديم.
+   - التسجيل بـ updateViaCache:"none" عشان المتصفح ميجيبش sw.js?v=20261219T1638 من كاش HTTP قديم.
    - بنسأل السيرفر عن رقم النسخة (version.json?v=20261216T1630) ولو مختلف عن اللي في الصفحة بنعمل تحديث مرة واحدة.
    - لو الـservice worker الجديد مسك الصفحة (controllerchange) بنعمل reload مرة واحدة.
    - المسارات نسبية عشان يشتغل على أي دومين. لو المتصفح مش داعم، مفيش أي مشكلة. */
-var BUILD = "20261219T1610";
+var BUILD = "20261219T1638";
 (function () {
   function checkBuild() {
     if (!window.fetch) return;
@@ -1632,7 +1556,7 @@ var BUILD = "20261219T1610";
       location.reload();
     });
     window.addEventListener("load", function () {
-      try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{var u=(r.active&&r.active.scriptURL)||(r.waiting&&r.waiting.scriptURL)||(r.installing&&r.installing.scriptURL)||"";if(u.indexOf("sw-20261219T1610.js")===-1)r.unregister();}catch(e){}});});}catch(e){}navigator.serviceWorker.register("./sw-20261219T1610.js", { scope: "./", updateViaCache: "none" })
+      try{navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){try{var u=(r.active&&r.active.scriptURL)||(r.waiting&&r.waiting.scriptURL)||(r.installing&&r.installing.scriptURL)||"";if(u.indexOf("sw-20261219T1638.js")===-1)r.unregister();}catch(e){}});});}catch(e){}navigator.serviceWorker.register("./sw-20261219T1638.js", { scope: "./", updateViaCache: "none" })
         .then(function (reg) {
           try { reg.update(); } catch (e) {}
           document.addEventListener("visibilitychange", function () {
@@ -1649,6 +1573,7 @@ var BUILD = "20261219T1610";
   }
 })();
 </script>
+<script src="js/inl-index-5.js?v=20261219T1638" defer></script>
 
 
 <script>
@@ -1676,8 +1601,11 @@ var BUILD = "20261219T1610";
 
 
 
+<script src="js/inl-index-6.js?v=20261219T1638" defer></script>
 
+<script src="js/inl-index-7.js?v=20261219T1638" defer></script>
 
+<script src="js/inl-index-8.js?v=20261219T1638" defer></script>
 <script>
 /* لينك الدرس المباشر: نعرض skeleton فورًا بدل شاشة المسارات، ونشيله أول ما الدرس يرسم */
 (function(){
@@ -1705,6 +1633,7 @@ var BUILD = "20261219T1610";
   window.addEventListener("hashchange", function () { setTimeout(restore, 60); });
 })();
 </script>
+<script src="js/inl-index-9.js?v=20261219T1638" defer></script>
 
 
 <script>
@@ -1757,13 +1686,18 @@ var BUILD = "20261219T1610";
   }
 })();
 </script>
+<script src="touchline.js?v=20261219T1638" defer></script>
+<script src="posters.js?v=20261219T1638" defer></script>
 <script id="mk-bfix">(function(){var B=(document.documentElement.getAttribute('data-build')||'').trim();if(!B)return;
 function fix(a){try{var x=new URL(a,location.href);if(x.origin!==location.origin)return;if(/\.(css|js|png|jpe?g|svg|mp4|json|webp|ico|woff2?|txt|xml)$/i.test(x.pathname))return;
 x.searchParams.set('b',B);return x.href}catch(e){return}}
 document.addEventListener('click',function(e){var t=e.target;var a=t&&t.closest?t.closest('a[href]'):null;if(!a)return;
 var h=a.getAttribute('href');if(!h||/^(#|mailto:|tel:|javascript:|data:)/i.test(h))return;var n=fix(a.href);if(n)a.setAttribute('href',n);},true);
 try{var u=new URL(location.href);if(u.origin===location.origin&&u.searchParams.get('b')!==B){u.searchParams.set('b',B);history.replaceState(null,'',u.href);}}catch(e){}
-})();</script><script>/* فتح ملخصات مادة معينة من لينك: ?subj=phy#/material */
+})();</script><script src="motion.js?v=20261219T1638" defer></script>
+<script src="motion-plus.js?v=20261219T1638" defer></script>
+<script src="plan-companion.js?v=20261219T1638" defer></script>
+<script>/* فتح ملخصات مادة معينة من لينك: ?subj=phy#/material */
 (function(){try{
 var m=/[?&]subj=([a-z0-9]+)/.exec(location.search);if(!m)return;var k=m[1],n=0,fb=false;
 function toCard(){
@@ -1819,5 +1753,6 @@ new MutationObserver(sync).observe(document.body,{attributes:true,attributeFilte
 document.addEventListener("DOMContentLoaded",sync);setTimeout(sync,300);setTimeout(sync,1500);
 }catch(e){}})();</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5af3f1c97db049f0bc9021a7cfcafd4f"}'></script><!-- End Cloudflare Web Analytics -->
+  <script src="mk-ai-snippet.js?v=20261219T1638" defer></script>
 </body>
 </html>

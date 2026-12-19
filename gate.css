@@ -18,11 +18,11 @@ body.mk-guest header.site-head{top:46px}
 /* مساحة تحت كل صفحة عشان شارة المنصة ما تغطيش آخر سطر */
 body{padding-bottom:max(88px,calc(64px + env(safe-area-inset-bottom,0px)))}
 
-/* المساعد العائم يختفي وهو المودال مفتوح — البوابة الأول (طلب محمد 18 ديسمبر) */
+/* المساعد العائم يختفي وهو المودال مفتوح — البوابة الأول (طلب محمد ١٨ ديسمبر) */
 body.mk-gate-open #mk-ai,
 body.mk-gate-open #mk-ai-btn{display:none !important}
 
-/* ---------- بوابة أول دخول: اسم + مسار (18 ديسمبر) ---------- */
+/* ---------- بوابة أول دخول: اسم + مسار (١٨ ديسمبر) ---------- */
 .mk-gate-card.mk-welcome{max-width:460px}
 .mk-w-l{font-size:13px;font-weight:800;color:var(--fg,#eaf7f2);margin:0 0 7px}
 .mk-w-in{display:block;width:100%;box-sizing:border-box;background:#08201b;border:1px solid var(--line,#173d35);
@@ -59,3 +59,16 @@ body.mk-gate-open #mk-ai-btn{display:none !important}
 
 /* [hidden] لازم يغلب أي display صريح (كروت المكتبة كانت بتفضل ظاهرة) */
 [hidden]{display:none!important}
+
+/* ---------- وضع الضيف: دعوة الحساب في مكانها بس (١٩ ديسمبر ٢٠٢٦) ---------- */
+.mk-invite{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:rgba(255,138,61,.10);border:1px solid rgba(255,138,61,.42);border-radius:16px;padding:12px 14px;margin:0 0 16px}
+.mk-invite-t{display:flex;flex-direction:column;gap:3px;min-width:220px;flex:1}
+.mk-invite-t b{font-size:13.5px;color:var(--fg,#eaf7f2)}
+.mk-invite-t span{font-size:12.5px;line-height:1.7;color:var(--dim,#9fbcb2)}
+.mk-invite-a{display:flex;gap:8px;flex-wrap:wrap}
+.mk-invite-go{background:var(--pop,#ff8a3d);color:#1a0d04;border:0;border-radius:12px;font-family:inherit;font-weight:800;font-size:13.5px;padding:10px 14px;cursor:pointer}
+.mk-invite-no{background:transparent;border:1px solid var(--line,#173d35);color:var(--fg,#eaf7f2);border-radius:12px;font-family:inherit;font-weight:700;font-size:13.5px;padding:10px 14px;cursor:pointer}
+.mk-gtoast{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:9500;display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:#0b2620;border:1px solid rgba(255,138,61,.45);border-radius:14px;padding:11px 13px;box-shadow:0 14px 40px rgba(0,0,0,.5);max-width:520px;margin:0 auto}
+.mk-gtoast span{font-size:12.5px;color:#eaf7f2;line-height:1.6}
+.mk-gtoast button{background:transparent;border:1px solid rgba(255,138,61,.5);color:#ffb27a;border-radius:10px;font-family:inherit;font-weight:800;font-size:12.5px;padding:8px 11px;cursor:pointer}
+.mk-gate-skip{margin:0 0 16px;font-size:14px;padding:11px}

@@ -15,7 +15,7 @@
     var done = false;
     function ok(d) { if (done) return; done = true; cb(d); }
     function no() { if (done) return; done = true; if (fail) fail(); }
-    /* مهلة 15 ثانية ومحاولة تانية واحدة قبل ما نعلن الفشل — قبل كده كان بيسيب الطلب معلّق للأبد */
+    /* مهلة ١٥ ثانية ومحاولة تانية واحدة قبل ما نعلن الفشل — قبل كده كان بيسيب الطلب معلّق للأبد */
     function attempt(left) {
       var x;
       function retry() { if (done) return; if (left > 0) attempt(left - 1); else no(); }
@@ -157,7 +157,7 @@
     physics: "فيزياء", math: "رياضيات", chem: "كيمياء", prog: "برمجة وذكاء اصطناعي",
     psych: "علم نفس", lang2: "لغة أجنبية ثانية", acc: "محاسبة", mgmt: "إدارة أعمال", it2: "إيطالي", de2: "ألماني", fr2: "فرنساوي"
   };
-  var AR_DIGITS = ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
+  var AR_DIGITS = ["٠", "١", "٢", "٣", "٤", "٥", "٦", "٧", "٨", "٩"];
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR_DIGITS[+d]; }); }
   function today() {
     var d = new Date();
@@ -241,7 +241,7 @@
     /* المسار ممكن يكون في merakmeen-choice أو في الحساب — trackKey() بتقرا الاتنين */
     var tk = trackKey();
     if (!tk) return SUBJECTS.map(function (s) { return s.key; });
-    /* الموديل الصح: 4 مواد أساسية + المادة التخصصية المختارة بس. TRACK_SUBJ قايمة خيارات مش عرض. */
+    /* الموديل الصح: ٤ مواد أساسية + المادة التخصصية المختارة بس. TRACK_SUBJ قايمة خيارات مش عرض. */
     var ch = choice() || {};
     var keys = CORE_KEYS.slice();
     var ek = ELECTIVE_SUBJECT[ch.elective] || (byKey[ch.elective] ? ch.elective : "");
@@ -266,7 +266,7 @@
     return out;
   }
   function ownList() {
-    /* مفيش مسار متسجل → كل المواد. قبل كده كانت بترجع 4 مواد بس (المواد الأساسية) وده كان بيحجب الفيزياء والرياضيات. */
+    /* مفيش مسار متسجل → كل المواد. قبل كده كانت بترجع ٤ مواد بس (المواد الأساسية) وده كان بيحجب الفيزياء والرياضيات. */
     return activeSubjects();
   }
   function pickSubjects() {
@@ -320,6 +320,8 @@
   function addPoints(n, why) {
     S.points += n; save(); renderHud();
     toast("+" + ar(n) + " نقطة" + (why ? " — " + why : ""));
+    /* ضيف من غير حساب: دعوة خفيفة مرة واحدة إنه يعمل حساب يحفظ نقطته باسمه */
+    try { if (window.MK_GUEST && window.mkGuestNudge) window.mkGuestNudge("points"); } catch (e) {}
   }
   function nextLevel() {
     if (!C || !C.levels) return null;
@@ -991,7 +993,7 @@
     if (unlocks) {
       var rows = [
         { n: 3, name: "شارة «بيبدأ مع الناس»", done: S.invites >= 3 },
-        { n: 10, name: "لون ثاني للبروفايل + 25 نقطة", done: S.invites >= 10 },
+        { n: 10, name: "لون ثاني للبروفايل + ٢٥ نقطة", done: S.invites >= 10 },
         { n: 20, name: "شارة «معلم» + دخول قائمة أفضل المتراكمين", done: S.invites >= 20 }
       ];
       var h = "";
@@ -1000,7 +1002,7 @@
           '<span class="inv-name">' + esc(r.name) + "</span>" +
           '<span class="inv-state">' + (r.done ? "اتفتح ✓" : "لسه") + "</span></li>";
       });
-      h += '<li class="inv-note">كل مرحلة (3 و10 و20 دعوة) بتدي 25 نقطة — يعني 75 نقطة لو وصلت 20 دعوة.</li>';
+      h += '<li class="inv-note">كل مرحلة (٣ و١٠ و٢٠ دعوة) بتدي ٢٥ نقطة — يعني ٧٥ نقطة لو وصلت ٢٠ دعوة.</li>';
       unlocks.innerHTML = h;
     }
     var fromRef = document.getElementById("inv-from");
@@ -1017,7 +1019,7 @@
     renderHud();
   }
   function addInvite() {
-    if (S.invites >= 20) { toast("وصلت للحد الأقصى (20 دعوة)"); return; }
+    if (S.invites >= 20) { toast("وصلت للحد الأقصى (٢٠ دعوة)"); return; }
     S.invites++;
     var milestone = S.invites === 3 || S.invites === 10 || S.invites === 20;
     save();

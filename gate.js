@@ -1,4 +1,4 @@
-/* بوابة أول دخول — طلب محمد (18 ديسمبر): أي زائر جديد يشوف شاشة ترحيب ويختار مساره الأول.
+/* بوابة أول دخول — طلب محمد (١٨ ديسمبر): أي زائر جديد يشوف شاشة ترحيب ويختار مساره الأول.
    الاسم + المسار بس (مفيش تليفون، مفيش إيميل، مفيش أي حاجة بتطلع من المتصفح).
    مفيش «دخول كضيف» خلاص: مفيش مسار = مفيش مواد. */
 (function () {
@@ -150,7 +150,8 @@
       '<div class="mk-gate-card mk-welcome">' +
         '<span class="mk-gate-k">مراكمين بكالوريا</span>' +
         '<h2 id="mkGateT">أهلاً بطالب تانية بكالوريا مراكم</h2>' +
-        '<p>اعمل حسابك في سطرين: اسمك ومسارك وإيميلك، وهتشوف مواد مسارك انت بس من أول لحظة.</p>' +
+        '<p>اعمل حسابك في دقيقة: اسمك ومسارك وإيميلك — وتقدمك ونقطك وجدولك يتحفظوا باسمك. وممكن تكمل من غير حساب، كل حاجة مفتوحة.</p>' +
+        '<button type="button" class="mk-gate-g mk-gate-skip" id="mkGateSkip">بعدين — كمّل من غير حساب</button>' +
         '<label class="mk-w-l" for="mkGateName">اسمك</label>' +
         '<input class="mk-w-in" id="mkGateName" type="text" autocomplete="name" placeholder="اسمك زي ما تحب يظهر" maxlength="40">' +
         '<p class="mk-w-l">مسارك</p>' +
@@ -160,9 +161,9 @@
         '<label class="mk-w-l" for="mkGateEmail">إيميلك</label>' +
         '<input class="mk-w-in" id="mkGateEmail" type="email" autocomplete="email" inputmode="email" placeholder="example@mail.com" maxlength="80" dir="ltr">' +
         '<label class="mk-w-l" for="mkGatePass">كلمة السر</label>' +
-        '<input class="mk-w-in" id="mkGatePass" type="password" autocomplete="new-password" placeholder="6 حروف أو أرقام على الأقل" maxlength="60">' +
+        '<input class="mk-w-in" id="mkGatePass" type="password" autocomplete="new-password" placeholder="٦ حروف أو أرقام على الأقل" maxlength="60">' +
         '<label class="mk-w-l" for="mkGateRec">رقم الترجيع</label>' +
-        '<input class="mk-w-in" id="mkGateRec" type="tel" autocomplete="off" inputmode="numeric" placeholder="6 أرقام تحفظها لاسترجاع كلمة السر" maxlength="6" dir="ltr">' +
+        '<input class="mk-w-in" id="mkGateRec" type="tel" autocomplete="off" inputmode="numeric" placeholder="٦ أرقام تحفظها لاسترجاع كلمة السر" maxlength="6" dir="ltr">' +
         '<button type="button" class="mk-gate-b" id="mkGateGo">يلا بينا</button>' +
         '<p class="mk-gate-n" id="mkGateMsg">كل حاجة بتتحفظ على جهازك انت بس — مفيش بيانات بتطلع من المتصفح، وكلمة السر متخزنة مشفّرة.</p>' +
       "</div>";
@@ -215,8 +216,8 @@
       if (!picked) { fail("اختار مسارك عشان نعرف نعرضلك موادك."); return; }
       if (!pickedE) { fail("اختار مادتك التخصصية — واحدة بس من مواد مسارك."); return; }
       if (!validEmail(mail)) { fail("اكتب إيميل صحيح — مثال: name@mail.com"); mailEl.focus(); return; }
-      if (pass.length < 6) { fail("كلمة السر لازم 6 حروف أو أرقام على الأقل."); passEl.focus(); return; }
-      if (!/^\d{6}$/.test(rec)) { fail("رقم الترجيع لازم 6 أرقام (أرقام بس)."); recEl.focus(); return; }
+      if (pass.length < 6) { fail("كلمة السر لازم ٦ حروف أو أرقام على الأقل."); passEl.focus(); return; }
+      if (!/^\d{6}$/.test(rec)) { fail("رقم الترجيع لازم ٦ أرقام (أرقام بس)."); recEl.focus(); return; }
       var all = accounts();
       for (var i = 0; i < all.length; i++) {
         if (all[i] && String(all[i].email || "").toLowerCase() === mail) {
@@ -254,18 +255,81 @@
 
     d.addEventListener("click", function (e) {
       if (e.target && e.target.closest && e.target.closest(".mk-gate-card")) return;
-      /* دوسة على البرّا (زي تاب في الهيدر تحت الأوفير) = ركّز على الاسم وقول له يسجّل */
-      msg.className = "mk-gate-n is-err";
-      msg.textContent = "سجّل حسابك الأول عشان تفتح الملخصات وأسئلة الدروس.";
-      try { nameEl.focus(); nameEl.scrollIntoView({ block: "center" }); } catch (e2) {}
+      /* دوسة على البرّا: بنقوله إنه يقدر يكمل من غير حساب بدل ما نجبره يسجّل */
+      msg.className = "mk-gate-n";
+      msg.textContent = "لو مش عايز حساب دلوقتي، دوس «بعدين» وتقدر تتصفح كل حاجة.";
     });
 
     document.getElementById("mkGateGo").addEventListener("click", save);
+    document.getElementById("mkGateSkip").addEventListener("click", skipGate);
     [nameEl, mailEl, passEl, recEl].forEach(function (el) {
       el.addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); save(); } });
       el.addEventListener("input", clear);
     });
     setTimeout(function () { try { nameEl.focus(); } catch (e) {} }, 60);
+  }
+
+  /* ---------- وضع الضيف (١٩ ديسمبر ٢٠٢٦): البوابة اختيارية ----------
+     أي زائر يقدر يفتح كل حاجة من غير حساب. الحساب بس هو اللي بيحفظ الاسم والتقدم
+     والنقط والجدول باسمه. الدعوة بتظهر في مكانها بس (تقدمي / جدولي / أول نقطة). */
+  var SKIP = "mk-gate-skip-v1", INV_KEY = "mk-guest-invite-v1";
+  function skipped() { return get(SKIP) === "1"; }
+  function invSeen(k) { try { return sessionStorage.getItem(INV_KEY + ":" + k) === "1"; } catch (e) { return false; } }
+  function invMark(k) { try { sessionStorage.setItem(INV_KEY + ":" + k, "1"); } catch (e) {} }
+
+  function openGate() { if (!passed()) gate(); }
+
+  function skipGate() {
+    set(SKIP, "1");
+    var g = document.getElementById("mkGate");
+    if (g && g.parentNode) g.parentNode.removeChild(g);
+    document.body.classList.remove("mk-gate-open");
+    window.MK_GUEST = true;
+    try { watchViews(); } catch (e) {}
+    try { document.dispatchEvent(new CustomEvent("mk:guest")); } catch (e) {}
+  }
+
+  function inviteCard(where) {
+    var host = document.getElementById("view-" + where);
+    if (!host || host.querySelector(".mk-invite")) return;
+    var wrap = host.querySelector(".wrap") || host;
+    var d = document.createElement("div");
+    d.className = "mk-invite";
+    d.innerHTML = '<div class="mk-invite-t"><b>تقدمك ونقطك وجدولك بيتحفظوا مع الحساب</b>' +
+      '<span>من غير حساب كل حاجة مفتوحة، بس تقدمك بيتحفظ على الجهاز ده بس. اعمل حساب وتلاقيه من أي جهاز.</span></div>' +
+      '<div class="mk-invite-a"><button type="button" class="mk-invite-go">اعمل حسابك</button>' +
+      '<button type="button" class="mk-invite-no">بعدين</button></div>';
+    wrap.insertBefore(d, wrap.firstChild);
+    d.querySelector(".mk-invite-go").addEventListener("click", openGate);
+    d.querySelector(".mk-invite-no").addEventListener("click", function () { if (d.parentNode) d.parentNode.removeChild(d); });
+  }
+
+  function guestToast() {
+    if (invSeen("points")) return;
+    invMark("points");
+    var t = document.createElement("div");
+    t.className = "mk-gtoast";
+    t.innerHTML = '<span>نقطك محفوظة على الجهاز ده بس — الحساب بيحفظها باسمك.</span>' +
+      '<button type="button">اعمل حسابك</button>';
+    document.body.appendChild(t);
+    t.querySelector("button").addEventListener("click", function () { if (t.parentNode) t.parentNode.removeChild(t); openGate(); });
+    setTimeout(function () { if (t.parentNode) t.parentNode.removeChild(t); }, 9000);
+  }
+
+  window.mkGuestNudge = function (kind) {
+    if (!window.MK_GUEST) return;
+    if (kind === "points") guestToast();
+  };
+
+  function watchViews() {
+    if (!window.MK_GUEST) return;
+    var body = document.body;
+    function check() {
+      var v = body.getAttribute("data-view") || "";
+      if ((v === "progress" || v === "plan") && !invSeen(v)) { invMark(v); inviteCard(v); }
+    }
+    try { new MutationObserver(check).observe(body, { attributes: true, attributeFilter: ["data-view"] }); } catch (e) {}
+    check();
   }
 
   /* حساب موجود بس ناقصه مادة التخصصية: بنسأله مرة واحدة قبل ما يشوف أي حاجة. */
@@ -337,7 +401,7 @@
   }
 
   function boot() {
-    if (isAccountPage()) return;
+    if (isAccountPage()) { window.MK_GUEST = !passed(); return; }
     try { ensureAccount(); } catch (e) {}
     /* لو داخل بحساب ومفيش نسخة احتياطية في الكوكي، نكتبها دلوقتي عشان مايضيعش لو التخزين اتمسح */
     try {
@@ -350,10 +414,12 @@
       if (old && passed() && old.parentNode) old.parentNode.removeChild(old);
       document.body.classList.remove("mk-gate-open");
     } catch (e) {}
-    if (!passed()) {
-      /* لينك درس/ملخص مباشر من غير حساب → رجّعه على شاشة التسجيل */
-      if (isLessonPage()) { location.replace("index.html"); return; }
-      gate();
+    var ok = passed();
+    window.MK_GUEST = !ok;
+    if (!ok) {
+      /* البوابة بتظهر مرة واحدة بس. بعد «بعدين» الزائر بيفضل يتصفح كل حاجة عادي. */
+      if (!skipped()) { gate(); return; }
+      try { watchViews(); } catch (e) {}
       return;
     }
     if (needsElective()) { electiveOnly(); return; }

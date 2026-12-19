@@ -160,18 +160,48 @@
       "</form>";
   }
 
+  /* الاسم والمسار: بنقراهم من نفس مصدر باقي الموقع (merakmeen-name و merakmeen-choice)
+     لأن صفحة «تقدمي» وكل الصفحات بتقرا من هناك. سجل الحساب احتياطي، ولو السجل
+     ناقص أو قديم بنصلّحه عشان أي صفحة تانية تقرا منه. */
+  function lsName() {
+    var n = "";
+    try { n = String(localStorage.getItem("merakmeen-name") || "").trim(); } catch (e) {}
+    if (!n) { try { var m = document.cookie.match(/(?:^|; )merakmeen-name=([^;]*)/); n = m ? decodeURIComponent(m[1]).trim() : ""; } catch (e) {} }
+    if (!n) { try { var o = JSON.parse(localStorage.getItem("mk-onboard-v1") || "null"); if (o && o.name) n = String(o.name).trim(); } catch (e) {} }
+    return n;
+  }
+  function lsTrack() {
+    try { var c = JSON.parse(localStorage.getItem("merakmeen-choice") || "null"); if (c && c.track) return String(c.track); } catch (e) {}
+    try { var o = JSON.parse(localStorage.getItem("mk-onboard-v1") || "null"); if (o && o.track) return String(o.track); } catch (e) {}
+    return "";
+  }
+  function profName(a) { return lsName() || String((a && a.name) || "").trim(); }
+  function profTrack(a) { var t = lsTrack(); return t || String((a && a.track) || "").trim(); }
+  function healAccount(a, nm, tk) {
+    if (!a) return;
+    if ((!nm || String(a.name || "") === nm) && (!tk || String(a.track || "") === tk)) return;
+    if (nm) a.name = nm;
+    if (tk) a.track = tk;
+    var all = accounts();
+    for (var i = 0; i < all.length; i++) if (all[i] && all[i].id === a.id) { all[i].name = a.name; all[i].track = a.track; break; }
+    saveAccounts(all);
+  }
+
   function renderProfile() {
     var a = me();
     if (!a) { st.tab = "login"; return renderAuth(); }
     var p = prog(), done = Object.keys(p.done || {}).length;
+    var nm = profName(a), tk = profTrack(a), tkName = trackName(tk);
+    healAccount(a, nm, tk);
+    if (tkName === "—") tkName = "مش محدد";
     root.innerHTML =
-      '<div class="acc-head"><span class="acc-eyebrow">حسابك</span><h1 class="acc-title">أهلًا ' + esc(String(a.name).split(/\s+/)[0]) + "</h1></div>" +
+      '<div class="acc-head"><span class="acc-eyebrow">حسابك</span><h1 class="acc-title">أهلًا ' + (nm ? esc(nm.split(/\s+/)[0]) : "بيك") + "</h1></div>" +
       msgHtml() +
       '<div class="acc-card">' +
-        '<div class="acc-me"><span class="acc-ava">' + esc(String(a.name).charAt(0)) + "</span>" +
-          '<span class="acc-me-b"><b>' + esc(a.name) + "</b><span>" + esc(a.email) + "</span></span></div>" +
+        '<div class="acc-me"><span class="acc-ava">' + esc(nm ? nm.charAt(0) : "؟") + "</span>" +
+          '<span class="acc-me-b"><b>' + esc(nm || "حسابك على الجهاز") + "</b><span>" + esc(a.email) + "</span></span></div>" +
         '<div class="acc-rows">' +
-          '<div class="acc-rowline"><i>المسار</i><b>' + esc(trackName(a.track)) + "</b></div>" +
+          '<div class="acc-rowline"><i>المسار</i><b>' + esc(tkName) + "</b></div>" +
           '<div class="acc-rowline"><i>التخزين</i><b>على جهازك بس</b></div>' +
         "</div>" +
         '<div class="acc-tiles">' +
@@ -263,13 +293,14 @@
     if (pass.length < 6) return msg("err", "كلمة السر لازم 6 حروف أو أرقام على الأقل."), render();
     if (!/^\d{6}$/.test(rec)) return msg("err", "كود الاسترجاع لازم 6 أرقام."), render();
     if (rec !== rec2) return msg("err", "كود الاسترجاع والتأكيد مش زي بعض."), render();
-    if (!st.track) return msg("err", "اختار مسارك."), render();
+    var trackPick = st.track || (document.querySelector('input[name="track"]:checked') || {}).value || "";
+    if (!trackPick) return msg("err", "اختار مسارك."), render();
     if (accounts().some(function (a) { return String(a.email).toLowerCase() === email; })) return msg("err", "فيه حساب بالإيميل ده على الجهاز. جرّب تسجيل الدخول."), render();
     st.busy = true; render();
     var salt = newSalt();
     Promise.all([hash(salt, pass), hash(salt + "r", rec)]).then(function (hs) {
       var acc = { id: uid(), name: name, email: email, salt: salt, hash: hs[0], rec: hs[1],
-                  track: st.track, created: Date.now(), progress: snapshot() };
+                  track: trackPick, created: Date.now(), progress: snapshot() };
       var all = accounts(); all.push(acc); saveAccounts(all);
       st.busy = false;
       afterLogin(acc);

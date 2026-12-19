@@ -13,8 +13,8 @@
     try { s = s.normalize ? s.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : s; } catch (e) {}
     s = s.replace(/[\u064B-\u0652\u0670\u0640]/g, "");
     s = s.replace(/[أإآٱ]/g, "ا").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي").replace(/ة/g, "ه");
-    s = s.replace(/[0-9]/g, function (d) { return String("0123456789".indexOf(d)); });
-    s = s.replace(/[0-9]/g, function (d) { return String("0123456789".indexOf(d)); });
+    s = s.replace(/[٠-٩]/g, function (d) { return String("٠١٢٣٤٥٦٧٨٩".indexOf(d)); });
+    s = s.replace(/[۰-۹]/g, function (d) { return String("۰۱۲۳۴۵۶۷۸۹".indexOf(d)); });
     s = s.toLowerCase();
     try { s = s.replace(/[^\p{L}\p{N}\s]/gu, " "); } catch (e) { s = s.replace(/[^a-z0-9\u0600-\u06FF\s]/g, " "); }
     return s.replace(/\s+/g, " ").trim();
@@ -33,10 +33,10 @@
     return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
   }
   function arNum(n) {
-    return String(n).replace(/[0-9]/g, function (d) { return "0123456789"[+d]; });
+    return String(n).replace(/[0-9]/g, function (d) { return "٠١٢٣٤٥٦٧٨٩"[+d]; });
   }
 
-  /* نقطة واحدة مغطّاة لو الطالب كتب نص كلماتها المهمة، أو كتب كلمة مميزة (6 حروف+) منها */
+  /* نقطة واحدة مغطّاة لو الطالب كتب نص كلماتها المهمة، أو كتب كلمة مميزة (٦ حروف+) منها */
   function pointHit(point, answerNorm) {
     var tk = tokens(point);
     if (!tk.length) {
