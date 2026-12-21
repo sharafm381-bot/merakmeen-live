@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-build="20270102T1237">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Cache-Control" content="no-store, no-cache, must-revalidate, max-age=0">
+<meta http-equiv="Pragma" content="no-cache">
+<meta name="robots" content="noindex, follow">
+<title>تنضيف الكاش — مراكمين بكالوريا</title>
+<style>
+html,body{margin:0;height:100%;background:#04100d;color:#eaf7f3;
+ font-family:"El Messiri",system-ui,-apple-system,'Segoe UI',Tahoma,Arial,sans-serif;display:grid;place-items:center;text-align:center;padding:26px}
+.box{max-width:420px}
+.dot{width:64px;height:64px;border-radius:50%;margin:0 auto 22px;border:3px solid rgba(46,230,182,.25);border-top-color:#2ee6b6;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+h1{font-size:21px;margin:0 0 12px;font-weight:800}
+p{color:#9fbdb5;font-size:15px;line-height:1.9;margin:0 0 8px}
+#st{color:#ff8a3d;font-weight:800;font-size:14px;margin-top:14px;min-height:20px}
+a{color:#2ee6b6}
+</style>
+</head>
+<body>
+<div class="box">
+  <div class="dot"></div>
+  <h1>بننضّف الكاش...</h1>
+  <p>بنمسح نسخة الخدمة القديمة والملفات المخزّنة في المتصفح، وبعدها بنفتح لك الموقع من جديد.</p>
+  <p>حسابك وتقدّمك ونقاطك مش بيتأثروا خالص.</p>
+  <div id="st">بنجهّز...</div>
+  <noscript><p>لازم تفعّل الجافاسكربت. <a href="/">افتح الموقع</a></p></noscript>
+</div>
+<script>
+(function () {
+  var st = document.getElementById('st');
+  function say(t) { if (st) st.textContent = t; }
+  var jobs = [];
+  try {
+    if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistrations) {
+      jobs.push(navigator.serviceWorker.getRegistrations().then(function (rs) {
+        return Promise.all(rs.map(function (r) { try { return r.unregister(); } catch (e) { return null; } }));
+      }).then(function () { say('اتشالت نسخة الخدمة القديمة'); }).catch(function () {}));
+    }
+  } catch (e) {}
+  try {
+    if (window.caches && caches.keys) {
+      jobs.push(caches.keys().then(function (ks) {
+        return Promise.all(ks.map(function (k) { try { return caches.delete(k); } catch (e) { return null; } }));
+      }).then(function () { say('اتمسح الكاش'); }).catch(function () {}));
+    }
+  } catch (e) {}
+  /* بنمسح مفاتيح الكاش بس. mk-accounts-v1 / mk-session-v1 / التقدم والنقاط والجدول مبنلمسهاش */
+  try {
+    Object.keys(localStorage).forEach(function (k) {
+      if (/^(mk-v-|mk-scroll|mk-swreset-)/.test(k) || /cache|version|build/i.test(k)) {
+        try { localStorage.removeItem(k); } catch (e) {}
+      }
+    });
+  } catch (e) {}
+  Promise.all(jobs).catch(function () {}).then(function () {
+    say('تمام، بنفتح الموقع');
+    setTimeout(function () { location.replace('/'); }, 700);
+  });
+})();
+</script>
+<script src="mk-visit.js?v=1" defer></script>
+<!-- Cloudflare Pages Analytics --><script defer src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "2cdb34e722434d91b0925952cff3ec56"}'></script><!-- Cloudflare Pages Analytics --></body>
+</html>
