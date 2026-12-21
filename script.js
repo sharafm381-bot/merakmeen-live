@@ -1,5 +1,9 @@
 (function () {
   "use strict";
+  /* الهاش اللي المستخدم وصل بيه، قبل أي replaceState من شاشة الترحيب */
+  var INITIAL_HASH = String(location.hash || "");
+  var MK_ROUTING = false;
+  var MK_BOOT = true; /* أثناء التهيئة مش بنكتب الهاش، عشان اللينك العميق (زي #/lesson/...) مايتلغيش */
   var TRACKS = {
     med: {
       name: "مسار طب وعلوم حياة",
@@ -278,9 +282,17 @@
     var ntr = document.getElementById("nav-tracks");
     if (ntr) ntr.hidden = name === "welcome";
     setMeta(name);
+    /* الهاش هو عنوان الصفحة: كل تاب بيكتب نفسه، والرجوع في المتصفح بيمشي على التابات.
+       الدرس بيتساب لـlesson.js لأنه هو اللي بيكتب #/lesson/<مادة>/<رقم>.
+       المسار والكويري (?b=، ?ref=، ?sent=) بيفضلوا زي ما هم. */
     try {
-      if (name !== "lesson" && !/^#\/lesson\//.test(location.hash) && location.hash !== "#/" + name) {
-        history.replaceState(null, "", "#/" + name);
+      if (name !== "lesson" && !MK_ROUTING && !MK_BOOT) {
+        var want = "#/" + name;
+        if (location.hash !== want) {
+          var base = location.pathname + location.search;
+          if (opts && opts.replace) history.replaceState(null, "", base + want);
+          else history.pushState(null, "", base + want);
+        }
       }
     } catch (e) {}
     document.dispatchEvent(new CustomEvent("mk:view", { detail: name }));
@@ -417,6 +429,18 @@
     if (go) {
       e.preventDefault();
       var dest = go.dataset.go;
+      /* من جوّه درس: تاب «الملخصات» يفتح ملخصات مادة الدرس نفسه، والهاش بياخد المادة
+         كمان عشان الرجوع والمشاركة يشتغلوا صح. */
+      if (dest === "material" || dest === "quiz") {
+        var lm = /^#\/lesson\/([A-Za-z0-9_]+)\//.exec(location.hash || "");
+        if (lm) {
+          try { localStorage.setItem("mk-last-subj", lm[1]); } catch (errLS) {}
+          var wantTab = "#/" + dest + "/" + lm[1];
+          if (location.hash === wantTab) routeHash(wantTab);
+          else location.hash = wantTab;
+          return;
+        }
+      }
       show(dest);
       if (e.detail > 0) { try { go.blur(); } catch (errBlur) {} }
       if (dest === "welcome") {
@@ -642,5 +666,83 @@
   document.addEventListener("mk-name-saved", function () {
     if (SAVED.track && TRACKS[SAVED.track]) renderTrack(SAVED.track);
   });
+  /* الراوتر: بيقرأ الهاش عند التحميل وبيمشي مع الرجوع/التقدم في المتصفح.
+     lesson.js بيمسك #/lesson/<مادة>/<رقم> لوحده، فبنسيبه له. */
+  var ROUTE_ALIAS = {
+    summaries: "material", summary: "material", questions: "quiz", bank: "quiz", banks: "quiz",
+    schedule: "plan", timetable: "plan", assessments: "assess", exams: "assess",
+    projects: "research", tracks: "track", settings: "track", home: "welcome"
+  };
+  function routeHash(h, fromInit) {
+    var raw = String(h === undefined ? location.hash : (h || "")).replace(/^#\/?/, "");
+    if (!raw) return false;
+    var parts = raw.split("/");
+    var name = parts[0] || "", sub = parts[1] || "";
+    if (name === "lesson") return false;
+    var view = views[name] ? name : (ROUTE_ALIAS[name] || "");
+    if (!view || !views[view]) return false;
+    MK_ROUTING = true;
+    try {
+      show(view, { replace: true, scroll: !fromInit });
+      /* show() مش بيكتب الهاش وهو جوه الراوتر، فبنثبّته هنا بالشكل الصح */
+      var want = "#/" + view + (sub ? "/" + sub : "");
+      if (location.hash !== want) {
+        try { history.replaceState(null, "", location.pathname + location.search + want); } catch (e) {}
+      }
+      /* المادة اللي في الهاش بتتثبّت فورًا: أي إعادة رندر بعد كده (mk:view / mk:choice)
+         هتلاقيها محفوظة حتى لو الهاش اتغيّر أو learn.js لسه بيحمّل */
+      if (sub && (view === "quiz" || view === "material")) {
+        try { localStorage.setItem("mk-last-subj", sub); } catch (e) {}
+      }
+    } catch (e) {} finally { MK_ROUTING = false; }
+    ensureView(view, sub);
+    return true;
+  }
+  /* الرسم الفعلي بيحصل في learn.js، وهو بيتحمّل بعد script.js.
+     فلو الراوت اشتغل قبله، الفيو بيفضل فاضي — بنستنى لحد ما يجهز وبنعيد النداء. */
+  function ensureView(view, sub) {
+    var tries = 0, done = false;
+    function call() {
+      if (!window.MKRouteSubject) return false;
+      try { window.MKRouteSubject(view, sub); } catch (e) {}
+      return true;
+    }
+    function once() { if (done) return; done = true; call(); }
+    if (call()) { done = true; return; }
+    try { document.addEventListener("mk:content", once); } catch (e) {}
+    (function poll() {
+      if (done) return;
+      if (call()) { done = true; return; }
+      if (++tries > 60) return;
+      setTimeout(poll, 120);
+    })();
+  }
+  window.MKRoute = routeHash;
+    /* الرجوع بالباك بيسيب الهاش فاضي والفيو زي ما هو، فأي ريفريش يرجّع للرئيسية.
+     بنثبّت الراوت الحالي بدل ما نسيب الهاش فاضي (الرئيسية بتفضل من غير هاش). */
+  function normalizeEmptyHash() {
+    if (MK_ROUTING) return;
+    if (String(location.hash || "") !== "") return;
+    var v = document.body.dataset.view;
+    if (!v || v === "welcome") return;
+    try { history.replaceState(null, "", location.pathname + location.search + "#/" + v); } catch (e) {}
+  }
+  window.addEventListener("hashchange", function () { normalizeEmptyHash(); if (!MK_ROUTING) routeHash(); });
+  window.addEventListener("popstate", function () { normalizeEmptyHash(); if (!MK_ROUTING) routeHash(); });
+  
+  try {
+    setTimeout(function () {
+      if (INITIAL_HASH) routeHash(INITIAL_HASH, true);
+      MK_BOOT = false;
+      /* learn.js بيحمّل بعدنا: نعيد mk:view لما يخلص عشان الفيو مايفضلش فاضي */
+      function reRender() {
+        try { document.dispatchEvent(new CustomEvent("mk:view", { detail: document.body.dataset.view })); } catch (e) {}
+        try { ensureView(document.body.dataset.view, ""); } catch (e) {}
+      }
+      setTimeout(reRender, 0);
+      if (document.readyState === "complete") setTimeout(reRender, 0);
+      else window.addEventListener("load", function () { setTimeout(reRender, 0); });
+    }, 0);
+  } catch (e) { MK_BOOT = false; }
 })();
 

@@ -9,6 +9,30 @@
   D.subjects.forEach(function (s) { SUBJ[s.id] = s; });
   D.topics.forEach(function (t) { BYID[t.id] = t; });
   function unlocked() { return window.MK_RESEARCH_UNLOCK === true; }
+  function covered(subj) { var c = window.MK_RESEARCH_SUBJECTS; if (!c || !c.length) return true; return c.indexOf(subj) !== -1; }
+  function hasText(t) { return !!(t && t.intro); }
+  var loading = {};
+  function loadTopic(t, cb) {
+    if (hasText(t)) { cb(null); return; }
+    if (loading[t.id]) { loading[t.id].push(cb); return; }
+    var api = window.MK_RESEARCH_API || "", tok = window.MK_RESEARCH_TOKEN || "";
+    if (!api || !tok) { cb("no_token"); return; }
+    loading[t.id] = [cb];
+    var done = function (err, r) {
+      var q = loading[t.id] || []; delete loading[t.id];
+      if (!err && r && r.ok) {
+        t.intro = r.intro; t.sections = r.sections; t.conclusion = r.conclusion;
+        if (r.refs) t.refs = r.refs; if (r.lang) t.lang = r.lang;
+        q.forEach(function (f) { try { f(null); } catch (e) {} });
+      } else {
+        q.forEach(function (f) { try { f(err || (r && r.error) || "fail"); } catch (e) {} });
+      }
+    };
+    fetch(api + "/api/topic", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ id: t.id, token: tok }) })
+      .then(function (r) { return r.json(); })
+      .then(function (r) { done(null, r); })
+      .catch(function () { done("offline"); });
+  }
   function studentName() {
     var n = store("merakmeen-name"); if (n) return n;
     try { var a = JSON.parse(store("mk-accounts-v1") || "[]"); if (a && a.length) return (a[a.length - 1] || {}).name || ""; } catch (e) {}
@@ -77,13 +101,14 @@
   }
 
   function pages(t) {
+    if (t.pg) return t.pg;
     var w = t.sections.reduce(function (a, s) { return a + (s.ps || [s.p]).join(" ").split(/\s+/).length; }, 0);
     return Math.max(4, Math.round((w + 260) / 300));
   }
   function card(t) {
     var s = SUBJ[t.subj] || {}, free = !!t.sample;
     return '<article class="tp-card"><div class="tp-top"><span class="tp-subj">' + esc(s.n) + '</span>' +
-      (free ? '<span class="tp-free">عينة مجانية</span>' : '<span class="tp-price">30 ج</span>') + '</div>' +
+      (free ? '<span class="tp-free">عينة مجانية</span>' : '<span class="tp-price">30 ج / المادة</span>') + '</div>' +
       '<h3 class="tp-h">' + esc(t.title) + '</h3>' +
       '<p class="tp-meta">' + esc(t.tag) + ' · ' + t.sections.length + ' أجزاء · حوالي ' + pages(t) + ' صفحات · 5 نسخ</p>' +
       '<div class="tp-actions"><button type="button" class="btn-main" data-open="' + t.id + '">' + (free ? 'اقرأ العينة' : 'شوف البحث') + '</button>' +
@@ -100,7 +125,7 @@
 
   var state = { id: null, vi: 0 };
   function isFree(t, vi) { return !!t.sample && vi === 0; }
-  function canSee(t, vi) { return isFree(t, vi) || unlocked(); }
+  function canSee(t, vi) { return isFree(t, vi) || (unlocked() && covered(t.subj)); }
 
   function renderReader() {
     var t = BYID[state.id]; if (!t) return;
@@ -111,22 +136,37 @@
     }).join("");
     if (locked) {
       var s = SUBJ[t.subj] || {};
+      var sib = D.topics.filter(function (x) { return x.subj === t.subj; }).length;
       stage.innerHTML = '<div class="lock-wrap"><div class="lock-badge">نسخة من الخمس نسخ</div>' +
         '<h3 class="lock-h">' + esc(t.title) + '</h3>' +
         '<p class="lock-p">النسخة ' + (state.vi + 1) + ' من خمس نسخ لنفس الموضوع، كل واحدة بصياغة وترتيب مختلفين. العينة المجانية بتعرض النسخة الأولى بس، والباقي بيتبعت بعد الطلب.</p>' +
         '<div class="lock-list"><b>أجزاء البحث:</b><ul>' + t.sections.map(function (x) { return '<li>' + esc(x.h) + '</li>'; }).join("") + '</ul></div>' +
         '<div class="lock-refs"><b>المراجع (' + t.refs.length + '):</b><ul>' + t.refs.map(function (r) { return '<li>' + esc(r.t) + '</li>'; }).join("") + '</ul></div>' +
-        '<div class="lock-actions"><button type="button" class="btn-main" data-order="' + t.id + '">اطلب البحث — 30 جنيه</button>' +
+        '<p class="lock-fine">30 جنيه بتفتح كل مواضيع مادة ' + esc(s.n || "") + ' (' + sib + ' مواضيع) — مش البحث ده لوحده. و100 جنيه بتفتح 4 مواد.</p>' +
+        '<div class="lock-actions"><button type="button" class="btn-main" data-order="' + t.id + '">اطلب مادة ' + esc(s.n || "") + ' — 30 جنيه</button>' +
         '<button type="button" class="btn-ghost" data-unlock-open="1">عندي كود</button></div>' +
         '<p class="lock-fine">' + esc(s.n || "") + ' · ' + t.sections.length + ' أجزاء · حوالي ' + pages(t) + ' صفحات · مراجع حقيقية</p></div>';
+    } else if (!hasText(t)) {
+      stage.innerHTML = '<div class="lock-wrap"><div class="lock-badge">بيتجهّز</div><h3 class="lock-h">' + esc(t.title) + '</h3>' +
+        '<p class="lock-p">بنجيب نص البحث من السيرفر...</p></div>';
+      loadTopic(t, function (err) {
+        if (err) {
+          stage.innerHTML = '<div class="lock-wrap"><div class="lock-badge">مش راضي يفتح</div><h3 class="lock-h">' + esc(t.title) + '</h3>' +
+            '<p class="lock-p">' + (err === "no_token" ? "سجّل الكود تاني." : "النت فصل أو السيرفر مش متاح — جرّب تاني.") + '</p>' +
+            '<div class="lock-actions"><button type="button" class="btn-ghost" data-unlock-open="1">عندي كود</button></div></div>';
+          return;
+        }
+        renderReader();
+      });
     } else {
       stage.innerHTML = paperHTML(t, state.vi);
     }
     var ttl = $("#readerTitle"); if (ttl) ttl.textContent = t.title;
     var pb = $("#btnPrint"), db = $("#btnDown");
-    if (pb) pb.disabled = locked; if (db) db.disabled = locked;
+    var notReady = locked || !hasText(t);
+    if (pb) pb.disabled = notReady; if (db) db.disabled = notReady;
     var note = $("#readerNote");
-    if (note) note.textContent = locked ? "معاينة — البحث الكامل بعد الطلب" : (isFree(t, state.vi) ? "العينة المجانية — النسخة 1 من 5" : "نسخة مفتوحة");
+    if (note) note.textContent = locked ? (unlocked() && !covered(t.subj) ? "المادة دي مش ضمن اللي فتحته" : "معاينة — البحث الكامل بعد الطلب") : (!hasText(t) ? "بيتجهّز..." : (isFree(t, state.vi) ? "العينة المجانية — النسخة 1 من 5" : "نسخة مفتوحة"));
   }
   function openReader(id, vi) {
     if (!BYID[id]) return;
@@ -143,12 +183,12 @@
     try { history.replaceState(null, "", location.pathname + location.search); } catch (e) {}
   }
   function printPaper() {
-    var t = BYID[state.id]; if (!t || !canSee(t, state.vi)) return;
+    var t = BYID[state.id]; if (!t || !canSee(t, state.vi) || !hasText(t)) return;
     document.body.classList.add("printing");
     setTimeout(function () { try { window.print(); } catch (e) {} setTimeout(function () { document.body.classList.remove("printing"); }, 500); }, 60);
   }
   function downloadPaper() {
-    var t = BYID[state.id]; if (!t || !canSee(t, state.vi)) return;
+    var t = BYID[state.id]; if (!t || !canSee(t, state.vi) || !hasText(t)) return;
     var css = "@page{size:A4;margin:18mm 16mm}body{font-family:'Cairo','Segoe UI',Tahoma,Arial,sans-serif;line-height:1.95;color:#111;margin:0;background:#fff}" +
       ".paper{font-size:13.5pt}.p-cover{min-height:250mm;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;page-break-after:always}" +
       ".p-gov{font-size:12pt;font-weight:700}.p-sys{font-size:11.5pt;color:#333;margin-top:4px}.p-kind{margin-top:26px;font-size:13pt;font-weight:800}" +
@@ -173,7 +213,8 @@
   function updatePrice() {
     var sel = $("#ordTopic"), t = sel && sel.value ? BYID[sel.value] : null;
     var p = $("#ordPrice");
-    if (p) p.textContent = t ? ("سعر البحث: 30 جنيه — والأربع مواد 100 جنيه") : "30 جنيه للمادة · 100 جنيه للأربع مواد";
+    if (window.MK_SYNC_PKG) { window.MK_SYNC_PKG(); return; }
+    if (p) p.textContent = t ? ("سعر المادة: 30 جنيه (كل مواضيعها) — والأربع مواد 100 جنيه") : "30 جنيه للمادة · 100 جنيه للأربع مواد";
   }
   /* ---------- الدفع: فودافون كاش (١٩ ديسمبر) ---------- */
   var CASH_NUM = "01202074880", WA_NUM = "201202074880", pickedId = "";
@@ -231,6 +272,7 @@
 
   function fillOrder(t) {
     var s = $("#ordSubject"), sel = $("#ordTopic");
+    if (window.MK_SET_PKG) window.MK_SET_PKG(1);
     if (s && t) { s.value = t.subj; refillTopics(); }
     if (sel && t) sel.value = t.id;
     if (t) setPicked(t.id);

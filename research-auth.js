@@ -2,6 +2,7 @@
 (function () {
   "use strict";
   var API = "https://merakmeen-research.sharafm381.workers.dev";
+  window.MK_RESEARCH_API = API;
   var SKEY = "mk-research-id-v1", TKEY = "mk-research-token-v1", OKKEY = "mk-research-ok-v1";
   function get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
@@ -25,7 +26,7 @@
   function saveStudent(s) {
     me = { number: s.number, name: s.name || "", track: s.track || "" };
     set(SKEY, JSON.stringify(me));
-    if (s.token) set(TKEY, s.token);
+    if (s.token) { set(TKEY, s.token); window.MK_RESEARCH_TOKEN = s.token; }
     paint();
   }
 
@@ -41,15 +42,20 @@
   }
   function verify() {
     var t = get(TKEY); if (!t) return;
+    window.MK_RESEARCH_TOKEN = t;
     api("/api/verify", { token: t }).then(function (r) {
-      if (r && r.ok) { window.MK_RESEARCH_UNLOCK = true; if (window.MK_RERENDER) window.MK_RERENDER(); }
+      if (r && r.ok) {
+        window.MK_RESEARCH_UNLOCK = true;
+        window.MK_RESEARCH_SUBJECTS = (r.payload && r.payload.subs) || null;
+        if (window.MK_RERENDER) window.MK_RERENDER();
+      }
     });
   }
 
   window.MK_UNLOCK = function (code) {
     if (!me || !me.number) return Promise.resolve({ ok: false, error: "no_student" });
     return api("/api/unlock", { student: me.number, code: code }).then(function (r) {
-      if (r && r.ok) { set(TKEY, r.token); set(OKKEY, "1"); }
+      if (r && r.ok) { set(TKEY, r.token); set(OKKEY, "1"); window.MK_RESEARCH_TOKEN = r.token; window.MK_RESEARCH_SUBJECTS = r.subs || null; }
       return r;
     });
   };
@@ -72,7 +78,9 @@
   }
 
   /* ---------- الباقات: مادة واحدة 30 / باقة 4 مواد 100 ---------- */
-  var pkg = 30;
+  var pkg = 1;
+  var PRICE = { 1: 30, 2: 60, 3: 90, 4: 100 };
+  var CNT = { 1: "مادة واحدة", 2: "مادتين", 3: "3 مواد", 4: "4 مواد" };
   var D = window.MK_RESEARCH || { subjects: [], topics: [] };
   function subjectsHtml(sel) {
     return D.subjects.map(function (x) { return '<option value="' + x.id + '"' + (x.id === sel ? " selected" : "") + '>' + x.n + '</option>'; }).join("");
@@ -81,7 +89,7 @@
     var list = D.topics.filter(function (t) { return t.subj === sub; });
     return '<option value="">اختار الموضوع</option>' + list.map(function (t) {
       return '<option value="' + t.id + '"' + (t.id === sel ? " selected" : "") + '>' + t.title + '</option>';
-    }).join("") + '<option value="other">موضوع تاني</option>';
+    }).join("") + '<option value="other">موضوع تاني (هكتبه في الملاحظات)</option>';
   }
   function buildBundleRows() {
     var box = document.querySelector("#bundleRows"); if (!box) return;
@@ -106,7 +114,7 @@
     updateBundleState();
   }
   function updateBundleState() {
-    var rows = [].slice.call(document.querySelectorAll("#bundleRows .brow"));
+    var rows = [].slice.call(document.querySelectorAll("#bundleRows .brow")).filter(function (r) { return !r.hidden; });
     var done = [];
     rows.forEach(function (r) {
       var s = r.querySelector(".bsub"), t = r.querySelector(".btop");
@@ -118,23 +126,34 @@
     if (box) {
       if (done.length) {
         box.hidden = false;
-        box.innerHTML = "<b>هتطلب " + done.length + " من 4:</b><br>" + done.map(function (x) { return "✓ " + x; }).join("<br>");
+        box.innerHTML = "<b>هتطلب " + done.length + " من " + pkg + ":</b><br>" + done.map(function (x) { return "✓ " + x; }).join("<br>");
       } else { box.hidden = true; box.innerHTML = ""; }
     }
   }
   function syncPkg() {
     var single = document.querySelector("#ordSingle"), bundle = document.querySelector("#ordBundle");
-    if (single) single.hidden = pkg !== 30;
-    if (bundle) bundle.hidden = pkg !== 100;
+    if (single) single.hidden = pkg !== 1;
+    if (bundle) bundle.hidden = pkg === 1;
     [].forEach.call(document.querySelectorAll(".pkg-btn"), function (b) {
       var on = Number(b.getAttribute("data-pkg")) === pkg;
       b.classList.toggle("is-on", on);
       b.setAttribute("aria-checked", on ? "true" : "false");
     });
+    [].forEach.call(document.querySelectorAll("#bundleRows .brow"), function (r, i) {
+      var used = i < pkg;
+      r.hidden = !used;
+      if (!used) {
+        var s0 = r.querySelector(".bsub"), t0 = r.querySelector(".btop");
+        if (s0) s0.value = "";
+        if (t0) t0.innerHTML = topicsHtml("", "");
+      }
+    });
     var p = document.querySelector("#ordPrice");
-    if (p) p.textContent = pkg === 100 ? "المطلوب: 100 جنيه — باقة 4 مواد (بدل 120)" : "المطلوب: 30 جنيه — مادة واحدة";
+    if (p) p.textContent = pkg === 1 ? "المطلوب: 30 جنيه — مادة كاملة (كل مواضيعها)"
+      : "المطلوب: " + PRICE[pkg] + " جنيه — " + CNT[pkg] + (pkg === 4 ? " (بدل 120)" : "");
     var s = document.querySelector("#ordSubject"), t = document.querySelector("#ordTopic");
-    if (s) s.required = pkg === 30; if (t) t.required = pkg === 30;
+    if (s) s.required = pkg === 1; if (t) t.required = pkg === 1;
+    updateBundleState();
   }
   function collect() {
     if (pkg === 30) {
@@ -146,7 +165,7 @@
       if (top.value === "other") topic = (document.querySelector("#ordTopicOther") || {}).value || "موضوع خاص";
       return { amount: 30, subject: subName, topic: topic, items: [{ subject: subName, topic: topic }] };
     }
-    var rows = [].slice.call(document.querySelectorAll("#bundleRows .brow"));
+    var rows = [].slice.call(document.querySelectorAll("#bundleRows .brow")).slice(0, pkg);
     var items = [], seen = {}, bad = "";
     rows.forEach(function (r, i) {
       var s = r.querySelector(".bsub"), t = r.querySelector(".btop");
@@ -157,8 +176,8 @@
       items.push({ subject: s.selectedOptions[0].textContent, topic: t.selectedOptions[0].textContent });
     });
     if (bad) return { error: bad };
-    if (items.length !== 4) return { error: "الباقة محتاجة 4 مواد." };
-    return { amount: 100, subject: "باقة 4 مواد", topic: items.map(function (x) { return x.subject; }).join(" + "), items: items };
+    if (items.length !== pkg) return { error: "الطلب محتاج " + CNT[pkg] + " — اختار موضوع لكل مادة." };
+    return { amount: PRICE[pkg], subject: CNT[pkg] + ": " + items.map(function (x) { return x.subject; }).join(" + "), topic: items.map(function (x) { return x.topic; }).join(" + "), items: items };
   }
 
   function submitOrder(openWa) {
@@ -182,7 +201,7 @@
         if (st) st.textContent = "تم تسجيل الطلب — كمّل التحويل على واتساب.";
         if (openWa) {
           var txt = "طلب بحث — مراكمين بكالوريا\nرقم الطلب: " + r.orderId + "\nرقم الطالب: " + (me ? me.number : "") +
-            "\nالاسم: " + nm + "\nالموبايل: " + ph + "\nالنوع: " + (c.amount === 100 ? "باقة 4 مواد" : "مادة واحدة") +
+            "\nالاسم: " + nm + "\nالموبايل: " + ph + "\nالنوع: " + CNT[pkg] + " — " + c.amount + " جنيه" +
             "\n" + c.items.map(function (x, i) { return (i + 1) + ") " + x.subject + " — " + x.topic; }).join("\n");
           window.open("https://wa.me/201202074880?text=" + encodeURIComponent(txt), "_blank", "noopener");
         }
@@ -195,8 +214,10 @@
   function hookOrder() {
     buildBundleRows(); syncPkg();
     [].forEach.call(document.querySelectorAll(".pkg-btn"), function (b) {
-      b.addEventListener("click", function () { pkg = Number(b.getAttribute("data-pkg")) || 30; syncPkg(); });
+      b.addEventListener("click", function () { pkg = Number(b.getAttribute("data-pkg")) || 1; syncPkg(); });
     });
+    window.MK_SYNC_PKG = syncPkg;
+    window.MK_SET_PKG = function (n) { pkg = Number(n) || 1; syncPkg(); };
     var f = document.querySelector("#orderForm");
     if (f) f.addEventListener("submit", function (e) { e.preventDefault(); submitOrder(false); });
     var wa = document.querySelector("#ordWa");

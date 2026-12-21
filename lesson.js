@@ -171,6 +171,7 @@
     var md = document.querySelector('meta[name="description"]');
     if (md) md.setAttribute('content', 'شرح درس ' + L.title + ' من ' + s.name + ' لتانية بكالوريا (الصف الثاني الثانوي)، مكتوب بكلامنا من ' + (s.book || 'كتاب الوزارة') + '، مع أسئلة على الدرس وصفحة ' + L.page + '.');
     window.__mkSubj = s;
+    try { localStorage.setItem("mk-last-subj", key); } catch (e) {}
     try { document.body.setAttribute('data-screen-subj', key); } catch (e) {}
   }
   function open(key, i) {

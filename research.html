@@ -1,9 +1,10 @@
 <!doctype html>
-<html lang="ar" dir="rtl" data-build="20261219T1643">
+<html lang="ar" dir="rtl" data-build="20261220T1671">
 <head>
-<meta name="mk-build" content="20261219T1643">
+<meta name="mk-build" content="20261220T1671">
 <script>/* تحديث ذاتي: نسخة واحدة. مفيش reload لو الصفحة على نفس البيلد، والـscroll بيرجع مكانه */
 (function(){try{
+if(/bot|crawl|spider|slurp|bing|google|yandex|baidu|duckduck|facebookexternalhit|embedd|preview|headless/i.test(navigator.userAgent||""))return;
 var m=document.querySelector('meta[name="mk-build"]');var b=m&&m.content;if(!b)return;
 function go(v){try{var g="mk-v-"+v;if(sessionStorage.getItem(g))return;sessionStorage.setItem(g,"1");}catch(e){}
  try{sessionStorage.setItem("mk-scroll",String(window.scrollY||0));}catch(e){}
@@ -136,13 +137,13 @@ footer a{color:var(--teal);font-weight:800}
 .mn-btn{font:inherit;font-size:12.5px;font-weight:800;padding:7px 14px;border-radius:999px;border:1.5px solid var(--line);background:transparent;color:var(--ink);cursor:pointer}
 .mn-btn:hover{border-color:var(--teal);color:var(--teal)}
 .mn-msg{color:var(--teal);font-size:12.5px;margin:8px 0 0}
-.pkg{display:grid;grid-template-columns:1fr;gap:8px;margin:2px 0 6px}
+.pkg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:2px 0 6px}
 @media(min-width:560px){.pkg{grid-template-columns:1fr 1fr}}
 .pkg-btn{position:relative;font:inherit;font-size:13.5px;font-weight:800;text-align:start;padding:13px 15px;border-radius:16px;border:1.5px solid var(--line);background:var(--card2);color:var(--ink);cursor:pointer;line-height:1.7}
 .pkg-btn b{display:block;color:var(--teal);font-size:15px}
 .pkg-btn.is-on{border-color:var(--teal);box-shadow:0 0 0 2px rgba(46,230,182,.18) inset}
 .pkg-btn.is-on b{color:var(--pop)}
-.pkg-tag{position:absolute;top:-9px;inset-inline-end:10px;background:var(--pop);color:var(--pop-ink);font-size:10.5px;font-weight:900;border-radius:999px;padding:2px 9px}
+.pkg-tag{position:absolute;top:7px;inset-inline-end:8px;background:var(--pop);color:var(--pop-ink);font-size:10px;font-weight:900;border-radius:999px;padding:1px 8px}
 .brow-ok{display:none;margin-inline-start:auto;color:#04120f;background:var(--teal);border-radius:999px;width:20px;height:20px;align-items:center;justify-content:center;font-size:12px;font-weight:900}
 .brow.is-done{border-color:var(--teal2);box-shadow:0 0 0 1px rgba(46,230,182,.35) inset}
 .brow.is-done .brow-ok{display:inline-flex}
@@ -245,9 +246,9 @@ body.reader-open{overflow:hidden}
 .pay-fine{font-size:12px;color:var(--dim);margin:10px 0 0;line-height:1.8}
 @media(max-width:430px){.pay-num,.pay-res{font-size:17px}.pay-btn{width:100%;margin-inline-start:0;min-height:48px}.pay-wa{font-size:16px}}
 </style>
-<link rel="stylesheet" href="motion.css?v=20261219T1643">
-<link rel="stylesheet" href="gate.css?v=20261219T1643">
-<script src="gate.js?v=20261219T1643"></script>
+<link rel="stylesheet" href="motion.css?v=20261220T1671">
+<link rel="stylesheet" href="gate.css?v=20261220T1671">
+<script src="gate.js?v=20261220T1671"></script>
 </head>
 <body>
 <div class="wrap">
@@ -318,6 +319,16 @@ body.reader-open{overflow:hidden}
       <span class="pr-p">30 <small>جنيه</small></span>
       <ul><li>الخمس نسخ كاملة</li><li>غلاف باسمك ومدرستك</li><li>طباعة وتحميل PDF</li><li>تعديل على الموضوع لو محتاج</li></ul>
     </div>
+    <div class="pr">
+      <span class="pr-h">مادتين</span>
+      <span class="pr-p">60 <small>جنيه</small></span>
+      <ul><li>الخمس نسخ لكل موضوع</li><li>غلاف باسمك ومدرستك</li><li>طباعة وتحميل PDF</li><li>مادتين تختارهم بنفسك</li></ul>
+    </div>
+    <div class="pr">
+      <span class="pr-h">3 مواد</span>
+      <span class="pr-p">90 <small>جنيه</small></span>
+      <ul><li>الخمس نسخ لكل موضوع</li><li>غلاف باسمك ومدرستك</li><li>طباعة وتحميل PDF</li><li>3 مواد تختارهم بنفسك</li></ul>
+    </div>
     <div class="pr best">
       <span class="pr-tag">الأكثر طلبًا · توفير 20 جنيه</span>
       <span class="pr-h">الباقة — 4 مواد</span>
@@ -381,8 +392,10 @@ body.reader-open{overflow:hidden}
       <div><label class="of-lbl" for="ordPhone">رقم الموبايل (واتساب)</label><input class="of-in" id="ordPhone" name="الموبايل" type="tel" required inputmode="tel" dir="ltr" maxlength="20" placeholder="01xxxxxxxxx"></div>
     </div>
     <div class="pkg" role="radiogroup" aria-label="نوع الطلب">
-      <button type="button" class="pkg-btn is-on" data-pkg="30" role="radio" aria-checked="true">مادة واحدة <b>30 جنيه</b></button>
-      <button type="button" class="pkg-btn" data-pkg="100" role="radio" aria-checked="false">الباقة — 4 مواد <b>100 جنيه</b><span class="pkg-tag">الأكثر طلبًا</span></button>
+      <button type="button" class="pkg-btn is-on" data-pkg="1" role="radio" aria-checked="true">مادة واحدة <b>30 جنيه</b></button>
+      <button type="button" class="pkg-btn" data-pkg="2" role="radio" aria-checked="false">مادتين <b>60 جنيه</b></button>
+      <button type="button" class="pkg-btn" data-pkg="3" role="radio" aria-checked="false">3 مواد <b>90 جنيه</b></button>
+      <button type="button" class="pkg-btn" data-pkg="4" role="radio" aria-checked="false">4 مواد <b>100 جنيه</b><span class="pkg-tag">الأكثر طلبًا</span></button>
     </div>
 
     <div id="ordSingle">
@@ -394,13 +407,13 @@ body.reader-open{overflow:hidden}
     </div>
 
     <div id="ordBundle" hidden>
-      <p class="of-lbl" style="margin:14px 0 6px">اختار 4 مواد مختلفة، ولكل مادة موضوعها</p>
+      <p class="of-lbl" style="margin:14px 0 6px">اختار المواد اللي عايزها، ولكل مادة موضوعها</p>
       <div id="bundleRows"></div>
       <p class="b-sum" id="bundleSummary" hidden></p>
-      <p class="of-fine" id="bundleHint">المواد الأربع: عربي، إنجليزي، تاريخ، ومادتك التخصصية — ولو حابب تغيّر أي مادة غيّرها من القائمة.</p>
+      <p class="of-fine" id="bundleHint">عربي وإنجليزي وتاريخ لكل المسارات، وأي مادة تانية متاحة — غيّرها من القائمة. كل مادة بتفتح كل مواضيعها.</p>
     </div>
     <div style="margin-top:10px"><label class="of-lbl" for="ordNote">ملاحظات (اختياري)</label><textarea class="of-in" id="ordNote" name="ملاحظات" rows="3" maxlength="400" placeholder="مثال: عايز البحث للأربع مواد، أو محتاج نسخة باسم مجموعة"></textarea></div>
-    <p class="of-price" id="ordPrice">المطلوب: 30 جنيه — مادة واحدة</p>
+    <p class="of-price" id="ordPrice">المطلوب: 30 جنيه — مادة كاملة (كل مواضيعها)</p>
     <div class="of-actions">
       <button type="button" class="btn-main" id="ordWa">اطلب على واتساب</button>
       <button type="submit" class="btn-ghost">أو ابعت الطلب بالإيميل</button>
@@ -458,12 +471,12 @@ body.reader-open{overflow:hidden}
   <div class="reader-stage" id="paperStage"></div>
 </section>
 
-<script src="research-data.js?v=20261219T1643"></script>
-<script src="research-app.js?v=20261219T1643"></script>
-<script src="research-auth.js?v=20261219T1643"></script>
-<script src="motion.js?v=20261219T1643" defer></script>
-<script src="motion-plus.js?v=20261219T1643" defer></script>
-<script src="bidi-fix.js?v=20261219T1643"></script>
+<script src="research-data.js?v=20261220T1671"></script>
+<script src="research-app.js?v=20261220T1671"></script>
+<script src="research-auth.js?v=20261220T1671"></script>
+<script src="motion.js?v=20261220T1671" defer></script>
+<script src="motion-plus.js?v=20261220T1671" defer></script>
+<script src="bidi-fix.js?v=20261220T1671"></script>
 <script id="mk-bfix">(function(){var B=(document.documentElement.getAttribute('data-build')||'').trim();if(!B)return;
 function fix(a){try{var x=new URL(a,location.href);if(x.origin!==location.origin)return;if(/\.(css|js|png|jpe?g|svg|mp4|json|webp|ico|woff2?|txt|xml)$/i.test(x.pathname))return;
 x.searchParams.set('b',B);return x.href}catch(e){return}}
@@ -472,7 +485,7 @@ var h=a.getAttribute('href');if(!h||/^(#|mailto:|tel:|javascript:|data:)/i.test(
 try{var u=new URL(location.href);if(u.origin===location.origin&&u.searchParams.get('b')!==B){u.searchParams.set('b',B);history.replaceState(null,'',u.href);}}catch(e){}
 })();</script>
 <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "5af3f1c97db049f0bc9021a7cfcafd4f"}'></script><!-- End Cloudflare Web Analytics -->
-  <script src="mk-ai-snippet.js?v=20261219T1643" defer></script>
+  <script src="mk-ai-snippet.js?v=20261220T1671" defer></script>
 <script>/* تفعيل الكود: الفورم الداخلي كان nested جوه فورم الطلب فالمتصفح كان بيرميه —
    بقى div بنفس الشكل، والزرار والـEnter بيبعتوا نفس حدث submit اللي research-app.js مستنيه */
 (function(){function go(){var f=document.getElementById('unlockForm');if(f)f.dispatchEvent(new Event('submit',{bubbles:false,cancelable:true}));}

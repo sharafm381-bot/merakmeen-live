@@ -12,29 +12,31 @@
   var PART = {};
   var VERSION = (document.documentElement.getAttribute("data-build") || window.BUILD || "v1");
   function loadJSON(url, cb, fail) {
-    var done = false;
+    var done = false, why = "net";
     function ok(d) { if (done) return; done = true; cb(d); }
-    function no() { if (done) return; done = true; if (fail) fail(); }
-    /* مهلة ١٥ ثانية ومحاولة تانية واحدة قبل ما نعلن الفشل — قبل كده كان بيسيب الطلب معلّق للأبد */
+    function no() { if (done) return; done = true; if (fail) fail(why); }
+    /* مهلة ٣٠ ثانية (كانت ١٥) ومحاولة تانية واحدة قبل ما نعلن الفشل — قبل كده كان بيسيب الطلب معلّق للأبد */
     function attempt(left) {
       var x;
-      function retry() { if (done) return; if (left > 0) attempt(left - 1); else no(); }
+      function retry(w) { if (done) return; if (w) why = w; if (left > 0) attempt(left - 1); else no(); }
       try {
         x = new XMLHttpRequest();
         x.open("GET", url, true);
-        x.timeout = 15000;
+        x.timeout = 30000;
         x.onload = function () {
           if (x.status >= 200 && x.status < 300) {
             var d = null;
             try { d = JSON.parse(x.responseText); } catch (e) { d = null; }
             if (d) { ok(d); return; }
+            retry("data");
+            return;
           }
-          retry();
+          retry(x.status === 0 ? "net" : "server");
         };
-        x.onerror = retry;
-        x.ontimeout = retry;
+        x.onerror = function () { retry(navigator.onLine === false ? "offline" : "net"); };
+        x.ontimeout = function () { retry("timeout"); };
         x.send();
-      } catch (e) { retry(); }
+      } catch (e) { retry("net"); }
     }
     attempt(1);
   }
@@ -76,7 +78,7 @@
     loadJSON("c/idx.json?v=" + VERSION, function (d) {
       applyIndex(d);
       flush();
-    }, function () { loadFull(flush); });
+    }, function (why) { window.__mkLoadWhy = why || "net"; loadFull(flush); });
   }
   function needSubject(key, cb, fail) {
     if (!key) { cb(); return; }
@@ -111,7 +113,7 @@
         if (d && d.essay) { M.essay = M.essay || {}; M.essay[key] = d.essay; }
         syncContent();
         cb();
-      }, function () { if (fail) { fail(); return; } PART[key] = true; cb(); });
+      }, function (why) { if (fail) { fail(why); return; } PART[key] = true; cb(); });
     });
   }
   function fillContactLessons() {
@@ -148,6 +150,18 @@
     } catch (e) {}
   });
   window.MKNeedContent = needContent;
+  /* الراوتر في script.js بينده هنا لما الهاش يقول مادة معينة (#/quiz/phy أو #/material/phy) */
+  window.MKRouteSubject = function (view, key) {
+    try {
+      if (view === "quiz") {
+        if (key) { saveSubj(key); Q.key = key; }
+        renderQuiz(Q.key || key || undefined);
+      } else if (view === "material") {
+        if (key) { saveSubj(key); matState.key = key; }
+        renderMaterial(key || undefined);
+      }
+    } catch (e) {}
+  };
   window.MKNeedSubject = needSubject;
   var PKEY = "merakmeen-progress";
   var CKEY = "merakmeen-choice";
@@ -557,6 +571,7 @@
         : "";
     }
     window.__mkSubj = s || null;
+    if (s && s.key) saveSubj(s.key);
     if (s && document.body.dataset.view === "material") {
       document.title = "ملخصات " + s.name + " لتانية بكالوريا — مراكمين بكالوريا";
       var _md = document.querySelector('meta[name="description"]');
@@ -788,18 +803,73 @@
     if (!t) return;
     if (Q.key) renderQuiz(Q.key);
   });
+  var LASTSUBJ = "mk-last-subj";
+  function savedSubj() { try { return String(localStorage.getItem(LASTSUBJ) || ""); } catch (e) { return ""; } }
+  function saveSubj(k) { if (!k || String(k).indexOf("__") === 0) return; try { localStorage.setItem(LASTSUBJ, k); } catch (e) {} }
+  function urlSubj() {
+    var raw = "";
+    try {
+      var h = String(location.hash || ""), q = String(location.search || "");
+      var m = /[?&](?:subject|subj|mat|s)=([A-Za-z0-9_]+)/.exec(q) || /[?&](?:subject|subj|mat|s)=([A-Za-z0-9_]+)/.exec(h);
+      if (m) raw = m[1];
+      else { var m2 = /^#\/?(?:quiz|questions)\/([A-Za-z0-9_]+)/.exec(h); if (m2) raw = m2[1]; }
+    } catch (e) {}
+    return raw;
+  }
+  /* ترتيب اختيار مادة الأسئلة: من الرابط ← آخر مادة/درس اتفتح ← مادة التخصص من البروفايل ← عربي */
+  function defaultQuizKey(keys) {
+    if (!keys || !keys.length) return null;
+    var ch = choice() || {};
+    var el = ELECTIVE_SUBJECT[ch.elective] || (byKey[ch.elective] ? ch.elective : "");
+    var want = [urlSubj(), savedSubj(), el, "ar"];
+    for (var i = 0; i < want.length; i++) {
+      if (want[i] && keys.indexOf(want[i]) !== -1) return want[i];
+    }
+    return keys[0];
+  }
+  function quizFailHTML(why) {
+    var msg, hint;
+    if (why === "offline" || (why !== "timeout" && why !== "data" && why !== "server" && navigator.onLine === false)) {
+      msg = "مفيش اتصال بالإنترنت على الجهاز ده.";
+      hint = "اتأكد من الواي فاي أو بيانات الموبايل، وبعدين جرّب تاني.";
+    } else if (why === "timeout") {
+      msg = "السيرفر مش بيرد.";
+      hint = "النت بطيء أو السيرفر واخد وقت. جرّب تاني بعد شوية.";
+    } else if (why === "data") {
+      msg = "ملف الأسئلة وصل تالف.";
+      hint = "جرّب تحديث الصفحة. لو المشكلة فضلت، المشكلة في الملف نفسه عندنا.";
+    } else if (why === "server") {
+      msg = "السيرفر رد بخطأ.";
+      hint = "المشكلة من عندنا مش من عندك. جرّب تاني بعد شوية.";
+    } else {
+      msg = "مش قادر أوصل للسيرفر.";
+      hint = "يمكن النت فصل أو الشبكة بتمنع الوصول. اتأكد وجرّب تاني.";
+    }
+    return '<div class="quiz-done"><p class="quiz-done-msg">' + esc(msg) + " " + esc(hint) + "</p>" +
+      '<div class="quiz-done-actions"><button type="button" class="btn" data-quiz-retry="1">جرّب تاني</button></div></div>';
+  }
   function renderQuiz(key) {
     var keys = quizKeys();
+    /* مادة جاية صريح (من الهاش أو من الراوت): تتضاف لقايمة التابات بدل ما تتترمي.
+       من غير كده quizKeys() بترجّع مواد البروفايل بس، والسطر اللي تحت بيرجّع Q.key لغيره. */
+    var forced = key || Q.key || "";
+    if (forced && byKey[forced] && keys.indexOf(forced) === -1) keys = [forced].concat(keys);
+    if (!keys.length) {
+      var qb0 = document.getElementById("quiz-box");
+      if (qb0) qb0.innerHTML = quizFailHTML(window.__mkLoadWhy || "net");
+      return;
+    }
     if (key && key !== Q.key) { Q.key = key; Q.mode = "all"; Q.i = 0; Q.roundCorrect = 0; Q.answered = false; }
-    if (!Q.key || keys.indexOf(Q.key) === -1) Q.key = keys[0];
+    if (!Q.key || keys.indexOf(Q.key) === -1) Q.key = defaultQuizKey(keys);
+    /* المادة اللي هتتعرض لازم تكون في التابات — سواء جت من الهاش أو من آخر مادة استخدمها */
+    if (Q.key && keys.indexOf(Q.key) === -1 && byKey[Q.key]) keys = [Q.key].concat(keys);
     if (Q.key && !PART[Q.key]) {
       var qb = document.getElementById("quiz-box");
       var qn2 = byKey[Q.key] ? byKey[Q.key].name : "";
       if (qb) qb.innerHTML = '<p class="mat-loading">بنحمّل أسئلة ' + esc(qn2 || "المادة") + '…</p>' +
         '<div class="skel-line w95"></div><div class="skel-line w85"></div><div class="skel-line w60"></div>';
-      needSubject(Q.key, function () { renderQuiz(Q.key); }, function () {
-        if (qb) qb.innerHTML = '<div class="quiz-done"><p class="quiz-done-msg">مش قادر أجيب الأسئلة، جرّب تاني</p>' +
-          '<div class="quiz-done-actions"><button type="button" class="btn" data-quiz-retry="1">جرّب تاني</button></div></div>';
+      needSubject(Q.key, function () { renderQuiz(Q.key); }, function (why) {
+        if (qb) qb.innerHTML = quizFailHTML(why);
       });
       return;
     }
@@ -1039,7 +1109,12 @@
       return;
     }
     var q = e.target.closest("[data-quiz]");
-    if (q) { renderQuiz(q.dataset.quiz); return; }
+    if (q) {
+      saveSubj(q.dataset.quiz);
+      renderQuiz(q.dataset.quiz);
+      try { history.replaceState(null, "", location.pathname + location.search + "#/quiz/" + q.dataset.quiz); } catch (e) {}
+      return;
+    }
     var m = e.target.closest("[data-quiz-mode]");
     if (m) {
       Q.mode = m.dataset.quizMode;

@@ -26,3 +26,11 @@
   else run();
   window.MKBidi = { run: run };
 })();
+
+/* تذكير المادة: أي صفحة درس/مادة بتسجّل مادتها عشان صفحة الأسئلة تفتح عليها */
+(function () {
+  try {
+    var m = /(?:^|\/)(?:lesson|subject|bank)-([a-z0-9]+?)(?:-\d+)?\.html$/.exec(location.pathname);
+    if (m && m[1]) localStorage.setItem("mk-last-subj", m[1]);
+  } catch (e) {}
+})();
