@@ -1,11 +1,14 @@
 name: publish-site
+
+# RETIRED 2026-12-27: this workflow mirrored the old deed.page site, which is no
+# longer the source (it answers 429, and its pages span two builds, so every
+# scheduled run failed). The mirror is now published by publish-mirror.yml,
+# which crawls the live site (merakmeen.pages.dev). The schedule and the
+# self-push trigger are removed so nothing runs automatically; the workflow is
+# kept for manual runs only.
+
 on:
   workflow_dispatch:
-  push:
-    paths:
-      - '.github/workflows/publish-site.yml'
-  schedule:
-    - cron: '17 * * * *'
 permissions:
   contents: write
 concurrency:
