@@ -60,7 +60,7 @@ jobs:
         id: src
         run: |
           set -euo pipefail
-          v=$(curl -fsS "$SOURCE/version.json" | jq -r .v)
+          v=$(curl -fsS "$SOURCE/version.json" | jq -r '.v // .version')
           stamp="${v#merakmeen-}"
           echo "stamp=${stamp}" >> "$GITHUB_OUTPUT"
           echo "source stamp: ${stamp}"
@@ -73,7 +73,7 @@ jobs:
         id: cmp
         run: |
           set -euo pipefail
-          cur=$(curl -fsS "$MIRROR/version.json" | jq -r .v || echo none)
+          cur=$(curl -fsS "$MIRROR/version.json" | jq -r '.v // .version' || echo none)
           echo "mirror: ${cur}"
           if [ "merakmeen-${{ steps.src.outputs.stamp }}" = "${cur}" ]; then
             echo "same=true" >> "$GITHUB_OUTPUT"
@@ -383,7 +383,7 @@ jobs:
           set -euo pipefail
           want="merakmeen-${{ steps.src.outputs.stamp }}"
           for i in $(seq 1 20); do
-            got=$(curl -fsS "$MIRROR/version.json?t=$(date +%s)" | jq -r .v || echo none)
+            got=$(curl -fsS "$MIRROR/version.json?t=$(date +%s)" | jq -r '.v // .version' || echo none)
             echo "mirror: $got (want $want)"
             [ "$got" = "$want" ] && break
             sleep 15
