@@ -44,7 +44,7 @@ jobs:
         run: |
           set -euo pipefail
           cd repo
-          v=$(jq -r .v version.json | sed 's/^merakmeen-//')
+          v=$(jq -r '.v // .version' version.json | sed 's/^merakmeen-//')
           [ -n "$v" ] && [ "$v" != "null" ] || { echo "FAIL: no build stamp in version.json"; exit 1; }
           tag="build-$v"
           if git ls-remote --tags origin "refs/tags/$tag" | grep -q .; then
